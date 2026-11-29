@@ -74,6 +74,14 @@ p{margin:0}
 .btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--shadow)}
 .err{color:var(--bad);font-size:.9rem;font-weight:600}
 .small{font-size:.82rem;color:var(--ink-soft)}
+.tform{display:flex;gap:8px;flex-wrap:wrap}
+.tform input[type=text]{flex:1;min-width:10rem;border:2.5px solid var(--card-edge);background:var(--paper);padding:10px 12px;font-family:var(--mono);font-size:1rem}
+.tform input[type=file]{flex:1;min-width:12rem;font-family:var(--mono);font-size:.85rem;padding:8px 0}
+.codebox{border:2.5px solid var(--card-edge);background:var(--okbg);padding:12px;display:flex;flex-direction:column;gap:6px}
+.codebox code{font-family:var(--mono);font-size:1.6rem;font-weight:700;letter-spacing:.12em}
+.tmsg{margin:0}.tmsg.bad{color:var(--bad)}
+.names .acts{display:flex;gap:6px}
+.pill.arm{background:var(--bad);color:#fff}
 /* headline counts */
 .hero{display:flex;flex-direction:column;gap:6px}
 .hero h1{font-family:var(--display);font-weight:400;font-size:clamp(2rem,9vw,2.9rem);line-height:.95;text-shadow:3px 3px 0 var(--red)}
@@ -231,7 +239,7 @@ td.r,th.r{text-align:right}
 .alert{font:inherit;font-weight:600;font-size:.9rem;text-align:left;border:2.5px solid var(--card-edge);background:var(--hi);color:#14233F;padding:10px 12px;box-shadow:3px 3px 0 var(--shadow);cursor:pointer}
 .alert.hot{background:var(--red);color:#fff}
 .alert:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--shadow)}
-.views{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;border:2.5px solid var(--card-edge);background:var(--card);box-shadow:4px 4px 0 var(--shadow);position:sticky;top:8px;z-index:5}
+.views{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:0;border:2.5px solid var(--card-edge);background:var(--card);box-shadow:4px 4px 0 var(--shadow);position:sticky;top:8px;z-index:5}
 .views button{position:relative;font:inherit;background:none;border:0;border-left:2px solid var(--rule);color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px 7px;cursor:pointer;min-width:0}
 .views button:first-child{border-left:0}
 .views svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -309,6 +317,7 @@ td.r,th.r{text-align:right}
       <button type="button" role="tab" id="t-ideas" data-view="ideas" aria-controls="v-ideas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.3 1 2.1h5c0-.8.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span>Ideas</span><i class="badge" id="ideaBadge" hidden></i></button>
       <button type="button" role="tab" id="t-limits" data-view="limits" aria-controls="v-limits"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 17a8.5 8.5 0 1 1 17 0M12 17l4-6"/></svg><span>Limits</span><i class="badge warn" id="limitBadge" hidden>!</i></button>
       <button type="button" role="tab" id="t-board" data-view="board" aria-controls="v-board"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg><span>Board</span></button>
+      <button type="button" role="tab" id="t-testers" data-view="testers" aria-controls="v-testers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3M7.5 15h9"/></svg><span>Testers</span></button>
     </nav>
 
     <!-- PLAYERS -->
@@ -481,6 +490,24 @@ td.r,th.r{text-align:right}
       </section>
     </div>
 
+    <!-- TESTERS -->
+    <div class="view" id="v-testers" role="tabpanel" aria-labelledby="t-testers" hidden>
+      <section class="card" aria-labelledby="c30">
+        <div class="card-head"><h2 id="c30">Tester logins</h2><p>A tester login turns on the test worlds on any device that signs in with its code. Testers sign in at quackersgame.com/#tester. Their plays are left out of these stats. Use a first name only.</p></div>
+        <form class="tform" id="tAdd" autocomplete="off"><input type="text" id="tName" maxlength="20" placeholder="First name" aria-label="Tester first name" spellcheck="false"><button class="btn" type="submit">Make a login</button></form>
+        <div class="codebox" id="tCodeBox" role="status" hidden></div>
+        <p class="small tmsg" id="tMsg" hidden></p>
+        <ul class="names" id="tList"></ul>
+      </section>
+      <section class="card" aria-labelledby="c31">
+        <div class="card-head"><h2 id="c31">Test worlds</h2><p>Unreleased worlds, uploaded as one bundle file. Only signed-in testers get them, and they never go in the public game code. A new upload replaces the old one.</p></div>
+        <p id="twNow"></p>
+        <form class="tform" id="twUp"><input type="file" id="twFile" accept=".js,text/javascript" aria-label="Test world bundle file"><button class="btn" type="submit">Upload</button></form>
+        <p class="small tmsg" id="twMsg" hidden></p>
+        <button type="button" class="pill" id="twClear" hidden>Remove the test worlds</button>
+      </section>
+    </div>
+
     <!-- LIMITS -->
     <div class="view" id="v-limits" role="tabpanel" aria-labelledby="t-limits" hidden>
       <section class="card" aria-labelledby="c17">
@@ -518,7 +545,7 @@ const PREVIEW=!!window.QS_SAMPLE, DAY=864e5, TK="qs-token";
 let S=null, now=Date.now(), mapView="us", lvGame="egg";
 // Live refresh: reload the numbers every minute while the page is open and on screen. It pauses after
 // 10 minutes without a tap or scroll, so a page left open doesn't keep using the free daily allowance.
-const AUTO=60000, IDLE=10*6e4, VIEWS=["players","traffic","progress","games","ideas","limits","board"];
+const AUTO=60000, IDLE=10*6e4, VIEWS=["players","traffic","progress","games","ideas","limits","board","testers"];
 // Who the numbers count. Real players is the default; the choice is remembered on this device only.
 const KINDS={player:{label:"Real players",noun:"player",note:"Counting real players only: devices that found a duck, tried a mini game or tapped around. Bots and visitors who didn't play are left out."},
   bot:{label:"Bots",noun:"bot",note:"Counting bots only. Game progress is mostly empty for these, which is the point."},
@@ -568,7 +595,7 @@ async function load(quiet){
       if(!j.ok){ try{ sessionStorage.removeItem(TK); }catch(_){} show(false); if(j.status===500) loginMsg("The stats server hit an error. If the database update in Cloudflare hasn't been run yet, run it, then try again."); else if(j.status!==401) loginMsg(j.msg||"Something went wrong."); else if(tok()) loginMsg("Please log in again."); return; }
       S=j; now=j.at;
     }
-    failed=false; lastLoad=Date.now(); show(true); draw();
+    failed=false; lastLoad=Date.now(); const first=!T; show(true); draw(); if(view==="testers"&&first) loadTesters();
   } finally { busy=false; setUpdated(); }
 }
 // Preview only: make the sample numbers tick up a little on each refresh, so the refresh can be seen working.
@@ -588,6 +615,7 @@ function setView(v,scroll){
   VIEWS.forEach(k=>{ $("v-"+k).hidden=k!==v; });
   try{ history.replaceState(null,"","#"+v); }catch(_){}
   if(v==="players") drawMap();
+  if(v==="testers"&&live()) loadTesters();
   if(scroll){ const fixed=getComputedStyle($("views")).position==="fixed", el=fixed?$("v-"+v):$("views"), top=el.getBoundingClientRect().top+scrollY-(fixed?16:8); if(scrollY>top) scrollTo({top}); }
 }
 document.querySelectorAll("#views [role=tab]").forEach(b=>{
@@ -824,6 +852,54 @@ function drawNames(){
     if(PREVIEW){ n.hidden=want; drawNames(); return; }
     b.disabled=true; api("/v1/admin/hide",{method:"POST",body:JSON.stringify({pid:n.pid,hidden:!!want})}).then(j=>{ if(j.ok){ n.hidden=want; drawNames(); } else { b.disabled=false; if(j.status===401) load(); } }).catch(()=>{ b.disabled=false; }); }));
 }
+
+// ---- testers: logins that turn on unreleased worlds in the game (admin only) ----
+let T=null;
+const TDB="Run the newest database update in Cloudflare to turn testers on.";
+const tSay=(id,t,bad)=>{ const m=$(id); m.hidden=!t; m.textContent=t||""; m.classList.toggle("bad",!!bad); };
+const fmtSize=n=>n>=1e6?(n/1e6).toFixed(1)+" MB":Math.max(1,Math.round(n/1e3))+" KB";
+const PT={testers:[{id:1,name:"Tanner",created:Date.now()-3*864e5,last_used:Date.now()-2*36e5,devices:1},{id:2,name:"Mitchell",created:Date.now()-3*864e5,last_used:Date.now()-26*36e5,devices:2}],worlds:{names:["Secret Test Pond"],size:2179,updated:Date.now()-5*36e5},next:3};
+async function tApi(path,body){ if(PREVIEW) return tFake(path,body); return api(path,body?{method:"POST",body:JSON.stringify(body)}:{}); }
+function tFake(path,b){ const code=()=>Array.from({length:8},()=>"abcdefghjkmnpqrstuvwxyz23456789"[Math.floor(Math.random()*31)]).join("");
+  if(path==="/v1/admin/testers"&&!b) return {ok:true,testers:PT.testers,worlds:PT.worlds};
+  if(path==="/v1/admin/testers"){ const c=code(); PT.testers.push({id:PT.next++,name:b.name,created:Date.now(),last_used:null,devices:0}); return {ok:true,name:b.name,code:c}; }
+  if(path==="/v1/admin/testers/code"){ const t=PT.testers.find(x=>x.id===b.id); t.devices=0; return {ok:true,name:t.name,code:code()}; }
+  if(path==="/v1/admin/testers/remove"){ PT.testers=PT.testers.filter(x=>x.id!==b.id); return {ok:true}; }
+  if(path==="/v1/admin/testworlds"){ PT.worlds={names:b.names,size:b.src.length,updated:Date.now()}; return {ok:true,worlds:PT.worlds}; }
+  if(path==="/v1/admin/testworlds/clear"){ PT.worlds={names:[],size:0,updated:0}; return {ok:true,worlds:PT.worlds}; } return {ok:false}; }
+async function loadTesters(){ let j; try{ j=await tApi("/v1/admin/testers"); }catch(_){ tSay("tMsg","Can't reach the stats server. Try again.",true); return; }
+  if(!j.ok){ if(j.status===401){ load(); return; } tSay("tMsg",j.status===500?TDB:j.msg||"Something went wrong.",true); return; }
+  T=j; tSay("tMsg",""); drawTesters(); }
+const tAgo=t=>!t?"never":Date.now()-t<36e5?"just now":ago(t);
+function drawTesters(){ if(!T) return;
+  const L=T.testers||[];
+  $("tList").innerHTML=L.length?L.map(t=>`<li><b>${esc(t.name)}</b><span class="meta">${t.devices} device${t.devices===1?"":"s"} · played ${tAgo(t.last_used)}</span><span class="acts"><button type="button" class="pill" data-code="${t.id}" aria-label="New code for ${esc(t.name)}">New code</button><button type="button" class="pill hide" data-rm="${t.id}" aria-label="Remove ${esc(t.name)}">Remove</button></span></li>`).join(""):`<li><span class="small">No tester logins yet.</span></li>`;
+  const w=T.worlds||{names:[]};
+  $("twNow").innerHTML=w.names&&w.names.length||w.size?`<b>${w.names.length?w.names.map(esc).join(", "):"A bundle"}</b> <span class="small">· ${fmtSize(w.size)} · uploaded ${tAgo(w.updated)}</span>`:`<span class="small">No test worlds right now.</span>`;
+  $("twClear").hidden=!(w.size>0);
+  $("tList").querySelectorAll("[data-code]").forEach(b=>b.addEventListener("click",()=>arm(b,"Tap again: signs them out",async()=>{ const j=await tApi("/v1/admin/testers/code",{id:+b.dataset.code}); if(j.ok){ showCode(j.name,j.code,true); loadTesters(); } else tSay("tMsg",j.msg||"Something went wrong.",true); })));
+  $("tList").querySelectorAll("[data-rm]").forEach(b=>b.addEventListener("click",()=>arm(b,"Tap again to remove",async()=>{ const j=await tApi("/v1/admin/testers/remove",{id:+b.dataset.rm}); if(j.ok){ $("tCodeBox").hidden=true; loadTesters(); } else tSay("tMsg",j.msg||"Something went wrong.",true); })));
+}
+/* Buttons that can't be undone ask for a second tap. */
+function arm(b,label,go){ if(b.dataset.armed){ b.disabled=true; go(); return; } const old=b.textContent; b.dataset.armed="1"; b.textContent=label; b.classList.add("arm");
+  setTimeout(()=>{ if(b.isConnected){ delete b.dataset.armed; b.textContent=old; b.classList.remove("arm"); } },3500); }
+function showCode(name,code,fresh){ const c=code.slice(0,4)+"-"+code.slice(4);
+  $("tCodeBox").innerHTML=`<span>${fresh?"New code":"Login made"} for <b>${esc(name)}</b>. This is the only time it shows, so write it down or send it now.</span><code>${esc(c)}</code><span class="small">Sign in at quackersgame.com/#tester with this code.${fresh?" Their old code and devices are signed out.":""}</span>`;
+  $("tCodeBox").hidden=false; }
+$("tAdd").addEventListener("submit",async e=>{ e.preventDefault(); const name=$("tName").value.trim();
+  if(!/^[A-Za-z][A-Za-z' -]{0,19}$/.test(name)){ tSay("tMsg","Use a first name only: letters, up to 20.",true); return; }
+  let j; try{ j=await tApi("/v1/admin/testers",{name}); }catch(_){ tSay("tMsg","Can't reach the stats server. Try again.",true); return; }
+  if(!j.ok){ tSay("tMsg",j.status===500?TDB:j.msg||"Something went wrong.",true); return; }
+  $("tName").value=""; tSay("tMsg",""); showCode(j.name,j.code,false); loadTesters(); });
+$("twUp").addEventListener("submit",async e=>{ e.preventDefault(); const f=$("twFile").files[0];
+  if(!f){ tSay("twMsg","Pick the bundle file first (test-bundle.js).",true); return; }
+  if(f.size>15e5){ tSay("twMsg","That file is too big. The limit is 1.5 MB.",true); return; }
+  const src=await f.text(), names=[...src.matchAll(/\{id:"[^"]+",(?:n:\d+,)?name:"([^"]+)",start:/g)].map(m=>m[1]);
+  if(!names.length){ tSay("twMsg","That doesn't look like a test world bundle. Use the test-bundle.js file.",true); return; }
+  tSay("twMsg","Uploading…"); let j; try{ j=await tApi("/v1/admin/testworlds",{src,names}); }catch(_){ tSay("twMsg","Can't reach the stats server. Try again.",true); return; }
+  if(!j.ok){ tSay("twMsg",j.status===500?TDB:j.msg||"Something went wrong.",true); return; }
+  $("twFile").value=""; T&&(T.worlds=j.worlds); drawTesters(); tSay("twMsg",`Uploaded ${names.join(", ")}. Testers see it next time they open Quackers.`); });
+$("twClear").addEventListener("click",()=>arm($("twClear"),"Tap again to remove them",async()=>{ const j=await tApi("/v1/admin/testworlds/clear",{}); $("twClear").disabled=false; if(j.ok){ T&&(T.worlds=j.worlds); drawTesters(); tSay("twMsg","Test worlds removed. Testers won't see them next time they open Quackers."); } else tSay("twMsg",j.msg||"Something went wrong.",true); }));
 
 // ---- idea box ----
 const MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
