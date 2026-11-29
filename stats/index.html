@@ -512,9 +512,14 @@ td.r,th.r{text-align:right}
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const API="https://quackers-stats.tannerspaulding81.workers.dev", OLD_API="https://quackers-api.tannerspaulding81.workers.dev";
+// Add ?dev to the address (mitchellspaulding.com/stats/?dev) to see the dev site's test numbers instead of the real ones.
+const DEV=/[?&]dev(=|&|$)/.test(location.search);
+const API=DEV?"https://quackers-stats-dev.tannerspaulding81.workers.dev":"https://quackers-stats.tannerspaulding81.workers.dev", OLD_API=DEV?"https://quackers-api-dev.tannerspaulding81.workers.dev":"https://quackers-api.tannerspaulding81.workers.dev";
+if(DEV){ document.title="DEV · "+document.title; const t=document.createElement("div"); t.textContent="DEV DATA: test plays from dev.quackersgame.com, not real players";
+  t.style.cssText="position:sticky;top:0;z-index:9999;background:#FF4FA3;color:#fff;font-weight:800;text-align:center;padding:8px 12px;letter-spacing:.5px";
+  document.body.prepend(t); }
 let base=API;
-const PREVIEW=!!window.QS_SAMPLE, DAY=864e5, TK="qs-token";
+const PREVIEW=!!window.QS_SAMPLE, DAY=864e5, TK=DEV?"qs-token-dev":"qs-token";
 let S=null, now=Date.now(), mapView="us", lvGame="egg";
 // Live refresh: reload the numbers every minute while the page is open and on screen. It pauses after
 // 10 minutes without a tap or scroll, so a page left open doesn't keep using the free daily allowance.
