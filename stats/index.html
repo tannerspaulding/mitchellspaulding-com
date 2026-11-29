@@ -78,7 +78,8 @@ p{margin:0}
 .tform input[type=text]{flex:1;min-width:10rem;border:2.5px solid var(--card-edge);background:var(--paper);padding:10px 12px;font-family:var(--mono);font-size:1rem}
 .tform input[type=file]{flex:1;min-width:12rem;font-family:var(--mono);font-size:.85rem;padding:8px 0}
 .codebox{border:2.5px solid var(--card-edge);background:var(--okbg);padding:12px;display:flex;flex-direction:column;gap:6px}
-.codebox code{font-family:var(--mono);font-size:1.6rem;font-weight:700;letter-spacing:.12em}
+.codebox code{font-family:var(--mono);font-size:1rem;font-weight:700;word-break:break-all}
+.codebox button{align-self:flex-start}
 .tmsg{margin:0}.tmsg.bad{color:var(--bad)}
 .names .acts{display:flex;gap:6px}
 .pill.arm{background:var(--bad);color:#fff}
@@ -493,7 +494,7 @@ td.r,th.r{text-align:right}
     <!-- TESTERS -->
     <div class="view" id="v-testers" role="tabpanel" aria-labelledby="t-testers" hidden>
       <section class="card" aria-labelledby="c30">
-        <div class="card-head"><h2 id="c30">Tester logins</h2><p>A tester login turns on the test worlds on any device that signs in with its code. Testers sign in at quackersgame.com/#tester. Their plays are left out of these stats. Use a first name only.</p></div>
+        <div class="card-head"><h2 id="c30">Tester logins</h2><p>Each tester gets a private sign-in link. Opening it on a phone signs that phone in and turns on the test worlds. The game itself has no sign-in screen, so players never see one. Testers' plays are left out of these stats. Use a first name only.</p></div>
         <form class="tform" id="tAdd" autocomplete="off"><input type="text" id="tName" maxlength="20" placeholder="First name" aria-label="Tester first name" spellcheck="false"><button class="btn" type="submit">Make a login</button></form>
         <div class="codebox" id="tCodeBox" role="status" hidden></div>
         <p class="small tmsg" id="tMsg" hidden></p>
@@ -873,7 +874,7 @@ async function loadTesters(){ let j; try{ j=await tApi("/v1/admin/testers"); }ca
 const tAgo=t=>!t?"never":Date.now()-t<36e5?"just now":ago(t);
 function drawTesters(){ if(!T) return;
   const L=T.testers||[];
-  $("tList").innerHTML=L.length?L.map(t=>`<li><b>${esc(t.name)}</b><span class="meta">${t.devices} device${t.devices===1?"":"s"} · played ${tAgo(t.last_used)}</span><span class="acts"><button type="button" class="pill" data-code="${t.id}" aria-label="New code for ${esc(t.name)}">New code</button><button type="button" class="pill hide" data-rm="${t.id}" aria-label="Remove ${esc(t.name)}">Remove</button></span></li>`).join(""):`<li><span class="small">No tester logins yet.</span></li>`;
+  $("tList").innerHTML=L.length?L.map(t=>`<li><b>${esc(t.name)}</b><span class="meta">${t.devices} device${t.devices===1?"":"s"} · played ${tAgo(t.last_used)}</span><span class="acts"><button type="button" class="pill" data-code="${t.id}" aria-label="New sign-in link for ${esc(t.name)}">New link</button><button type="button" class="pill hide" data-rm="${t.id}" aria-label="Remove ${esc(t.name)}">Remove</button></span></li>`).join(""):`<li><span class="small">No tester logins yet.</span></li>`;
   const w=T.worlds||{names:[]};
   $("twNow").innerHTML=w.names&&w.names.length||w.size?`<b>${w.names.length?w.names.map(esc).join(", "):"A bundle"}</b> <span class="small">· ${fmtSize(w.size)} · uploaded ${tAgo(w.updated)}</span>`:`<span class="small">No test worlds right now.</span>`;
   $("twClear").hidden=!(w.size>0);
@@ -883,8 +884,10 @@ function drawTesters(){ if(!T) return;
 /* Buttons that can't be undone ask for a second tap. */
 function arm(b,label,go){ if(b.dataset.armed){ b.disabled=true; go(); return; } const old=b.textContent; b.dataset.armed="1"; b.textContent=label; b.classList.add("arm");
   setTimeout(()=>{ if(b.isConnected){ delete b.dataset.armed; b.textContent=old; b.classList.remove("arm"); } },3500); }
-function showCode(name,code,fresh){ const c=code.slice(0,4)+"-"+code.slice(4);
-  $("tCodeBox").innerHTML=`<span>${fresh?"New code":"Login made"} for <b>${esc(name)}</b>. This is the only time it shows, so write it down or send it now.</span><code>${esc(c)}</code><span class="small">Sign in at quackersgame.com/#tester with this code.${fresh?" Their old code and devices are signed out.":""}</span>`;
+function showCode(name,code,fresh){ const link="https://quackersgame.com/#t="+code;
+  $("tCodeBox").innerHTML=`<span>${fresh?"New sign-in link":"Login made"} for <b>${esc(name)}</b>. This is the only time it shows, so send it to them now.</span><code>${esc(link)}</code><button type="button" class="btn" id="tCopy">Copy link</button><span class="small">Opening the link on their phone signs it in. It works on more than one of their devices.${fresh?" Their old link and devices are signed out.":""}</span>`;
+  $("tCopy").addEventListener("click",()=>{ const b=$("tCopy"); const ok=()=>{ b.textContent="Copied"; };
+    try{ navigator.clipboard.writeText(link).then(ok,()=>{ b.textContent="Hold the link to copy it"; }); }catch(e){ b.textContent="Hold the link to copy it"; } });
   $("tCodeBox").hidden=false; }
 $("tAdd").addEventListener("submit",async e=>{ e.preventDefault(); const name=$("tName").value.trim();
   if(!/^[A-Za-z][A-Za-z' -]{0,19}$/.test(name)){ tSay("tMsg","Use a first name only: letters, up to 20.",true); return; }
