@@ -15,7 +15,7 @@
 <script src="https://cdn.jsdelivr.net/npm/d3-array@3.2.4/dist/d3-array.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/d3-geo@3.1.1/dist/d3-geo.min.js" defer onload="dispatchEvent(new Event('qs-geo'))" onerror="window.QS_GEO_FAIL=1;dispatchEvent(new Event('qs-geo'))"></script>
 <style>
-/* Layout: a page torn from Mitchell's game-designer notebook (same graph paper / blueprint look as mitchellspaulding.com). Login card first; then a "playtest report": six headline counts, then index cards grouped under notebook section tabs: Players, Map, Progress, Mini games, Shop, Play time, Leaderboard. */
+/* Layout: a page torn from Mitchell's game-designer notebook (same graph paper / blueprint look as mitchell.tandemstudio.org). Login card first; then a "playtest report": six headline counts, then index cards grouped under notebook section tabs: Players, Map, Progress, Mini games, Shop, Play time, Leaderboard. */
 :root{
   --paper:#F4F7FB; --grid:#D3E1EF; --grid-major:#B9CDE2; --ink:#14233F; --ink-soft:#4A5D7A;
   --card:#FFFFFF; --card-edge:#14233F; --tape:rgba(255,233,74,.75);
@@ -512,7 +512,7 @@ td.r,th.r{text-align:right}
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-// Add ?dev to the address (mitchellspaulding.com/stats/?dev) to see the dev site's test numbers instead of the real ones.
+// Add ?dev to the address (mitchell.tandemstudio.org/stats/?dev) to see the dev site's test numbers instead of the real ones.
 const DEV=/[?&]dev(=|&|$)/.test(location.search);
 const API=DEV?"https://quackers-stats-dev.tannerspaulding81.workers.dev":"https://quackers-stats.tannerspaulding81.workers.dev", OLD_API=DEV?"https://quackers-api-dev.tannerspaulding81.workers.dev":"https://quackers-api.tannerspaulding81.workers.dev";
 if(DEV){ document.title="DEV · "+document.title; const t=document.createElement("div"); t.textContent="DEV DATA: test plays from dev.quackersgame.com, not real players";
