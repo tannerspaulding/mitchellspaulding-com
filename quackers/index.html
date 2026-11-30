@@ -141,7 +141,7 @@ p{margin:0}
   padding:2px 6px;border:1.5px solid #14233F;background:var(--grid)}
 .t-Easy{background:var(--lime)} .t-Sneaky{background:var(--lav)} .t-Tricky{background:var(--peach)} .t-Rare{background:var(--hi)}
 .t-Legendary{background:var(--gold);box-shadow:inset 0 0 0 1.5px #fff}
-.t-Holiday{background:#FF9BB8} .t-Shop{background:#9FE3D0} .t-Star{background:#FFC772} .t-Friend{background:#A9C6FF}
+.t-Holiday{background:#FF9BB8} .t-Shop{background:#9FE3D0} .t-Star{background:#FFC772} .t-Secret{background:#7CFFB2} .t-Friend{background:#A9C6FF}
 .key{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
 .key .tier{font-size:.62rem}
 .key .tier span{font-variant-numeric:tabular-nums;opacity:.75;margin-left:4px}
@@ -374,7 +374,7 @@ section[id]{scroll-margin-top:16px}
   </div>
   <div class="vnav">
     <button class="arrow" type="button" id="vPrev" aria-label="Previous duck"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M16 5 L8 13 L16 21" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="square"/></svg></button>
-    <span id="vPos" aria-live="polite">1 of 115</span>
+    <span id="vPos" aria-live="polite">1 of 116</span>
     <button class="arrow" type="button" id="vNext" aria-label="Next duck"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M10 5 L18 13 L10 21" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="square"/></svg></button>
   </div>
 </dialog>
@@ -497,16 +497,16 @@ if (typeof module !== "undefined") module.exports = { BRAND: BRAND, mascot: masc
   var sp=[];
   D.holiday.forEach(function(h){ sp.push({name:h.name,tier:"Holiday",svg:h.svg,op:1,whereL:"Shows up in",where:h.month+" only",clue:h.hint}); });
   D.shop.forEach(function(s){ sp.push({name:s.name,tier:"Shop",svg:s.svg,op:1,whereL:"Kingsley's shop",where:s.cost.toLocaleString("en-US")+" Pond Points",clue:s.cost>=1000?"Save up and he joins you":"Buy it with Pond Points"}); });
-  D.stars.forEach(function(s){ sp.push({name:s.name,tier:"Star",svg:s.svg,op:1,whereL:"Mini game",where:s.game,clue:"Beat level 10 of "+s.game+" to win"}); });
+  D.stars.forEach(function(s){ sp.push(s.secret?{name:s.name,tier:"Secret",svg:s.svg,op:1,whereL:"Mini game",where:"Top secret",clue:s.hint||"A secret hides somewhere in the game"}:{name:s.name,tier:"Star",svg:s.svg,op:1,whereL:"Mini game",where:s.game,clue:"Beat level 10 of "+s.game+" to win"}); });
   if(D.friend) sp.push({name:D.friend.name,tier:"Friend",svg:D.friend.svg,op:1,whereL:"Won by",where:"Your friend link",clue:"Send your link to a friend. When they find their first duck, this one joins you"});
   pages.push({label:"Bonus page",title:"Special ducks",items:sp});
 
   var all=[]; pages.forEach(function(p,pi){ p.items.forEach(function(d){ d.page=pi; d.i=all.length; all.push(d); }); });
   var worldDucks=D.worlds.reduce(function(n,w){return n+w.ducks.length;},0);
-  $("sWorlds").textContent=D.worlds.length; $("sDucks").textContent=worldDucks; $("sMini").textContent=D.stars.length;
+  $("sWorlds").textContent=D.worlds.length; $("sDucks").textContent=worldDucks; $("sMini").textContent=D.stars.filter(function(s){return !s.secret;}).length;
   $("dexCount").textContent=all.length+" in all!";
 
-  var tiers=["Easy","Sneaky","Tricky","Rare","Legendary","Holiday","Shop","Star","Friend"], tc={};
+  var tiers=["Easy","Sneaky","Tricky","Rare","Legendary","Holiday","Shop","Star","Secret","Friend"], tc={};
   all.forEach(function(d){ tc[d.tier]=(tc[d.tier]||0)+1; });
   $("key").innerHTML=tiers.filter(function(t){return tc[t];}).map(function(t){return '<span class="tier t-'+t+'">'+t+'<span>'+tc[t]+'</span></span>';}).join("");
   var k=sp.filter(function(d){return d.name==="Kingsley";})[0]; if(k) $("kingArt").innerHTML=art(k);
