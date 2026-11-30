@@ -140,6 +140,10 @@ p{margin:0}
   background:var(--red);color:#fff;border:2.5px solid #14233F;padding:11px 18px;box-shadow:4px 4px 0 #14233F;transition:transform .12s, box-shadow .12s}
 .go:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #14233F}
 .go svg{width:16px;height:16px}
+.go-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px 14px}
+.go-row .go{align-self:auto}
+.go-alt{background:var(--card);color:var(--ink);border-color:var(--card-edge);box-shadow:4px 4px 0 var(--shadow)}
+.go-alt:active{box-shadow:1px 1px 0 var(--shadow)}
 .dom{font-family:var(--mono);font-size:.8rem;color:var(--ink-soft)}
 .next{display:flex;flex-direction:column;gap:8px}
 .next ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
@@ -311,9 +315,11 @@ section[id]{scroll-margin-top:16px}
           <div><span class="label">Mini games</span><b>4</b></div>
           <div><span class="label">Ducks</span><b>103</b></div>
         </div>
-        <a class="go" href="https://quackersgame.com" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.5 L14 8 L3 14.5 Z" fill="#fff"/></svg>PLAY QUACKERS</a>
+        <div class="go-row">
+          <a class="go" href="https://quackersgame.com" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.5 L14 8 L3 14.5 Z" fill="#fff"/></svg>PLAY QUACKERS</a>
+          <a class="go go-alt" href="/quackers/"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M10 10l4.5 4.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>ALL ABOUT QUACKERS</a>
+        </div>
         <span class="dom">quackersgame.com</span>
-        <a class="dom" href="/quackers/">All about Quackers and every duck →</a>
         <a class="dom" href="https://www.instagram.com/quackersgame/" target="_blank" rel="noopener noreferrer">Follow @quackersgame on Instagram →</a>
         <div class="next">
           <span class="label">Mini games, playable now</span>
