@@ -165,6 +165,14 @@ p{margin:0}
 /* viewer */
 dialog.view{border:2.5px solid var(--card-edge);background:var(--card);color:var(--ink);padding:0;width:min(420px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;box-shadow:8px 8px 0 var(--shadow)}
 dialog.view::backdrop{background:var(--scrim)}
+dialog.pv{border:2.5px solid var(--card-edge);background:var(--card);color:var(--ink);padding:0;width:min(460px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;box-shadow:8px 8px 0 var(--shadow)}
+dialog.pv::backdrop{background:var(--scrim)}
+.pvbody{display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px}
+.pvbody img{display:block;max-width:100%;max-height:62dvh;width:auto;height:auto;border:1.5px solid var(--card-edge);-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
+.pvtip{margin:0;font-size:.95rem;font-weight:700;text-align:center;max-width:34ch}
+.pvrow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.pvbtn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;background:var(--paper);border:2px solid var(--card-edge);box-shadow:3px 3px 0 var(--shadow);color:var(--ink);font-weight:700;font-size:.95rem;text-decoration:none}
+.pvbtn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--shadow)}
 .vtop{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px 8px 12px;border-bottom:2.5px solid var(--card-edge);
   font-family:var(--mono);font-size:.72rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
 .vclose{border:2px solid var(--card-edge);background:var(--paper);width:36px;height:36px;display:grid;place-items:center;padding:0}
@@ -389,11 +397,11 @@ section[id]{scroll-margin-top:16px}
     <div class="vsave" id="vSave" hidden>
       <span class="label">Save this duck</span>
       <div class="row2">
-        <button class="wpbtn" type="button" data-kind="watch"><span class="pics"><img class="w" alt="" id="vImgW"></span>Watch face</button>
-        <button class="wpbtn" type="button" data-kind="phone"><span class="pics"><img class="p" alt="" id="vImgP"></span>iPhone wallpaper</button>
+        <button class="wpbtn" type="button" data-kind="watch"><span class="pics"><img class="w" alt="" id="vImgW"></span>Save watch face</button>
+        <button class="wpbtn" type="button" data-kind="phone"><span class="pics"><img class="p" alt="" id="vImgP"></span>Save iPhone wallpaper</button>
       </div>
       <details><summary>How do I use these?</summary><ol>
-        <li>Tap a picture. On an iPhone, pick <b>Save Image</b> so it goes in Photos.</li>
+        <li>Tap a picture. On an iPhone, tap <b>Save Image</b> and it goes in Photos. If the big picture opens instead, press and hold it, then tap <b>Save to Photos</b>.</li>
         <li>Phone: open Photos, tap the picture, tap Share, then <b>Use as Wallpaper</b>.</li>
         <li>Apple Watch: in the Watch app on the iPhone, pick the <b>Photos</b> face and choose the watch picture.</li>
         <li>Other phones and watches: save it, then pick it as your wallpaper or watch face photo.</li>
@@ -404,6 +412,14 @@ section[id]{scroll-margin-top:16px}
     <button class="arrow" type="button" id="vPrev" aria-label="Previous duck"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M16 5 L8 13 L16 21" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="square"/></svg></button>
     <span id="vPos" aria-live="polite">1 of 116</span>
     <button class="arrow" type="button" id="vNext" aria-label="Next duck"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M10 5 L18 13 L10 21" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="square"/></svg></button>
+  </div>
+</dialog>
+<dialog class="pv" id="pv" aria-labelledby="pvName">
+  <div class="vtop"><span id="pvName">Watch face</span><button class="vclose" type="button" id="pvClose" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3 L13 13 M13 3 L3 13" stroke="currentColor" stroke-width="2.6"/></svg></button></div>
+  <div class="pvbody">
+    <img id="pvImg" alt="">
+    <p class="pvtip" id="pvTip">Press and hold the picture, then tap Save to Photos.</p>
+    <div class="pvrow"><a class="pvbtn" id="pvDl" href="#" download>Download</a><button class="pvbtn" type="button" id="pvDone">Done</button></div>
   </div>
 </dialog>
 
@@ -574,18 +590,28 @@ if (typeof module !== "undefined") module.exports = { BRAND: BRAND, mascot: masc
     var slug=WP[d.tier+"|"+d.name]; $("vSave").hidden=!slug;
     if(slug){ $("vImgW").src=wpUrl(slug,"watch"); $("vImgP").src=wpUrl(slug,"phone"); prefetch(slug); }
   }
-  /* Watch faces and wallpapers. On a phone, a tap opens the share sheet (Save Image puts it in Photos);
-     on a computer, or if the picture is not loaded yet, it downloads the file instead. */
+  /* Watch faces and wallpapers. On a phone, a tap opens the share sheet with the picture itself, so Save Image puts it in Photos.
+     If sharing is not possible (a computer, an older phone, or the picture is still loading), the big picture opens instead:
+     press and hold it to save on a phone, or use Download on a computer. */
   function wpUrl(slug,kind){ return "wallpapers/"+slug+"-"+kind+".jpg"; }
-  var blobs={};
+  var blobs={}, touch=!!(window.matchMedia&&matchMedia("(pointer:coarse)").matches);
   function prefetch(slug){ ["watch","phone"].forEach(function(k){ var u=wpUrl(slug,k);
-    if(!(u in blobs) && window.fetch){ blobs[u]=null; fetch(u).then(function(r){ return r.ok?r.blob():null; }).then(function(b){ blobs[u]=b; }).catch(function(){}); } }); }
+    if(!blobs[u] && window.fetch){ blobs[u]=null; fetch(u).then(function(r){ return r.ok?r.blob():null; }).then(function(b){ if(b) blobs[u]=b; else delete blobs[u]; }).catch(function(){ delete blobs[u]; }); } }); }
+  var pv=$("pv");
+  function showPic(u,name,kind){
+    $("pvName").textContent=all[at].name+(kind==="watch"?" watch face":" iPhone wallpaper");
+    $("pvImg").src=u; $("pvImg").alt=$("pvName").textContent;
+    $("pvTip").textContent=touch?"Press and hold the picture, then tap Save to Photos.":"Right-click the picture to save it, or use Download.";
+    var dl=$("pvDl"); dl.href=u; dl.setAttribute("download",name); dl.hidden=touch;
+    if(pv.showModal){ if(!pv.open) pv.showModal(); } else pv.setAttribute("open",""); }
+  function closePic(){ if(pv.close) pv.close(); else pv.removeAttribute("open"); }
+  $("pvClose").addEventListener("click",closePic); $("pvDone").addEventListener("click",closePic);
   function saveWp(kind){ var d=all[at], slug=WP[d.tier+"|"+d.name]; if(!slug) return;
-    var u=wpUrl(slug,kind), name="quackers-"+slug+(kind==="watch"?"-watch-face":"-phone-wallpaper")+".jpg", b=blobs[u];
-    var touch=window.matchMedia&&matchMedia("(pointer:coarse)").matches;
-    if(touch&&b&&window.File&&navigator.canShare){ try{ var f=new File([b],name,{type:"image/jpeg"});
-      if(navigator.canShare({files:[f]})){ navigator.share({files:[f]}).catch(function(){}); return; } }catch(e){} }
-    var a=document.createElement("a"); a.href=u; a.download=name; document.body.appendChild(a); a.click(); a.remove(); }
+    var u=wpUrl(slug,kind), name="quackers-"+slug+(kind==="watch"?"-watch-face":"-phone-wallpaper")+".jpg", b=blobs[u], f=null;
+    if(touch&&b&&window.File&&navigator.share&&navigator.canShare){
+      try{ f=new File([b],name,{type:"image/jpeg"}); if(!navigator.canShare({files:[f]})) f=null; }catch(e){ f=null; } }
+    if(f){ navigator.share({files:[f]}).catch(function(err){ if(!err||err.name!=="AbortError") showPic(u,name,kind); }); return; }
+    showPic(u,name,kind); }
   $("vSave").addEventListener("click",function(e){ var t=e.target.closest(".wpbtn"); if(t) saveWp(t.dataset.kind); });
   function openView(i){ fill(i); if(view.showModal){ if(!view.open) view.showModal(); } else view.setAttribute("open",""); }
   function closeView(){ var p=all[at].page; if(view.close) view.close(); else view.removeAttribute("open"); if(p!==cur) showPage(p); }
