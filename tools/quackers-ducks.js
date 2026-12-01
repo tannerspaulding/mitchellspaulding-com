@@ -13,9 +13,17 @@ const worlds=worldFiles.map(x=>R(x).trimEnd().replace(/,$/,"")).join(",\n");
 const soon=R("soon.js").trimEnd().replace(/,$/,"");
 let game=R("game.js").replace("/*WORLDS*/",worlds).replace("/*SOON*/",soon);
 game=game.slice(0,game.indexOf("/* ---------- UI helpers"));
-let mini="const \$=id=>document.getElementById(id);\n"+R("mini.js")+(fs.existsSync(p.join(b,"goose.js"))?"\n"+R("goose.js"):"");
+/* Stand-ins for screen code the art files hook into; the Dex only needs the duck lists and art. */
+let mini="const \$=id=>document.getElementById(id);\nfunction goHome(){}\nfunction enterWorld(){}\nfunction catchDuck(){}\nfunction rerender(){}\n"+R("mini.js")+(fs.existsSync(p.join(b,"goose.js"))?"\n"+R("goose.js"):"");
+/* Newer duck lists, cut straight out of their files: Duck of the Day visitors (daily.js) and the mystery egg ducks (pest.js). */
+const cut=(f,a,b)=>{ if(!fs.existsSync(p.join(b0,f))) return ""; const t=R(f), i=t.indexOf(a), j=t.indexOf(b,i); return i<0||j<0?"":t.slice(i,j); };
+const b0=b;
+mini+="\n"+cut("daily.js","const DOTD=[","const DOTD_PTS")+"\n"+cut("pest.js","const PEST_ID","const EGG_BY");
+/* Pest Control's star duck: its name comes from the MINI.push line in pest.js. */
+{ const m=fs.existsSync(p.join(b0,"pest.js"))&&R("pest.js").match(/MINI\.push\(\{id:PEST_ID,n:"([^"]+)",star:"([^"]+)"/);
+  if(m) mini+=`\nif(!MINI.some(x=>x.id===PEST_ID)) MINI.splice(MINI.findIndex(x=>x.secret)<0?MINI.length:MINI.findIndex(x=>x.secret),0,{id:PEST_ID,n:${JSON.stringify(m[1])},star:${JSON.stringify(m[2])},a:()=>toyChuckin()});`; }
 const code=artFiles.map(R).join("\n")+"\n"+game+"\n"+mini+
- "\n;globalThis.__OUT={WORLDS,SOON,HOL,SHOP,MINI,GR,toyDuck,COLORS,YEL,buddyArt:(typeof errorDuck===\"function\"?errorDuck:null)};";
+ "\n;globalThis.__OUT={WORLDS,SOON,HOL,SHOP,MINI,GR,toyDuck,COLORS,YEL,buddyArt:(typeof errorDuck===\"function\"?errorDuck:null),\n NIGHT:(typeof NIGHT_DUCKS!==\"undefined\"?NIGHT_DUCKS:[]),DOTD:(typeof DOTD!==\"undefined\"?DOTD:[]),EGG:(typeof EGGDUCKS!==\"undefined\"?EGGDUCKS:[]),EGGTIER:(typeof EGGTIER!==\"undefined\"?EGGTIER:[])};";
 const el=()=>({innerHTML:"",style:{},classList:{add(){},remove(){},toggle(){}},addEventListener(){},appendChild(){},querySelector(){return el()},querySelectorAll(){return []},setAttribute(){}});
 const ctx={console,location:{search:""},localStorage:{getItem(){return null},setItem(){}},
  document:{getElementById:()=>el(),createElement:()=>el(),querySelector:()=>el(),querySelectorAll:()=>[],addEventListener(){},body:el()},
@@ -25,7 +33,12 @@ vm.runInContext(code,ctx,{filename:"q.js"});
 const O=ctx.__OUT;
 const out={worlds:[],holiday:[],shop:[],stars:[]};
 const art=d=>d.art?d.art():O.toyDuck(d.c,d.acc);
-for(const w of O.WORLDS){ out.worlds.push({id:w.id,name:w.name,n:w.n,ducks:(w.ducks||[]).map(d=>({id:d.id,name:d.name,tier:d.tier,hint:d.hint,helper:!!d.helper,op:d.opacity||1,svg:art(d)}))}); }
+for(const w of O.WORLDS){ const ds=(w.ducks||[]).slice(); if(w.special&&!ds.some(d=>d.id===w.special.id)) ds.push(Object.assign({},w.special,{special:true}));
+  out.worlds.push({id:w.id,name:w.name,n:w.n,ducks:ds.map(d=>Object.assign({id:d.id,name:d.name,tier:d.tier,hint:d.hint,helper:!!d.helper,op:d.opacity||1,svg:art(d)},d.special?{special:true}:{}))}); }
+const WN=Object.fromEntries(O.WORLDS.map(w=>[w.id,w.name]));
+out.night=O.NIGHT.map(d=>({id:d.id,name:d.name,world:WN[d.world]||"",hint:d.hint,svg:d.art()}));
+out.guests=O.DOTD.map(d=>({id:"dd_"+d.k,name:d.name,svg:O.toyDuck(d.c,d.acc)}));
+out.eggs=O.EGG.map(d=>({id:d.id,name:d.name,rarity:O.EGGTIER[d.t]||"",svg:O.toyDuck(d.c,d.acc)}));
 for(const h of O.HOL) out.holiday.push({id:h.id,name:h.name,tier:h.tier,holiday:h.holiday,month:h.month,hint:h.hint,svg:art(h)});
 for(const s of O.SHOP.filter(i=>i.kind==="duck")) out.shop.push({id:s.id,name:s.name,tier:s.tier,cost:s.cost,svg:art(s)});
 for(const m of O.MINI) out.stars.push(Object.assign({id:m.id,game:m.n,name:m.star,svg:m.a?m.a():""},m.secret?{secret:true,hint:m.hint||""}:{}));
@@ -33,4 +46,4 @@ out.friend=O.buddyArt?{id:"friend",name:"Error Code Duck",svg:O.buddyArt()}:null
 out.soon=O.SOON.map(w=>({id:w.id,name:w.name}));
 out.defs=[...O.GR.values()].join("");
 fs.writeFileSync(process.argv[3],"/* Made by tools/quackers-ducks.js from the Quackers game. Do not edit by hand. */\nwindow.QUACKERS_DUCKS="+JSON.stringify(out)+";\n");
-console.log(out.worlds.map(w=>w.name+": "+w.ducks.length).join("\n"),"\nholiday",out.holiday.length,"shop",out.shop.length,"stars",out.stars.map(s=>s.game+"/"+s.name),"soon",JSON.stringify(out.soon),"defs",out.defs.length);
+console.log(out.worlds.map(w=>w.name+": "+w.ducks.length).join("\n"),"\nholiday",out.holiday.length,"shop",out.shop.length,"stars",out.stars.map(s=>s.game+"/"+s.name),"soon",JSON.stringify(out.soon),"night",out.night.length,"guests",out.guests.length,"eggs",out.eggs.length,"defs",out.defs.length);
