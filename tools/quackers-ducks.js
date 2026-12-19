@@ -23,7 +23,7 @@ mini+="\n"+cut("daily.js","const DOTD=[","const DOTD_PTS")+"\n"+cut("pest.js","c
 { const m=fs.existsSync(p.join(b0,"pest.js"))&&R("pest.js").match(/MINI\.push\(\{id:PEST_ID,n:"([^"]+)",star:"([^"]+)"/);
   if(m) mini+=`\nif(!MINI.some(x=>x.id===PEST_ID)) MINI.splice(MINI.findIndex(x=>x.secret)<0?MINI.length:MINI.findIndex(x=>x.secret),0,{id:PEST_ID,n:${JSON.stringify(m[1])},star:${JSON.stringify(m[2])},a:()=>toyChuckin()});`; }
 const code=artFiles.map(R).join("\n")+"\n"+game+"\n"+mini+
- "\n;globalThis.__OUT={WORLDS,SOON,HOL,SHOP,MINI,GR,toyDuck,COLORS,YEL,buddyArt:(typeof errorDuck===\"function\"?errorDuck:null),\n NIGHT:(typeof NIGHT_DUCKS!==\"undefined\"?NIGHT_DUCKS:[]),DOTD:(typeof DOTD!==\"undefined\"?DOTD:[]),EGG:(typeof EGGDUCKS!==\"undefined\"?EGGDUCKS:[]),EGGTIER:(typeof EGGTIER!==\"undefined\"?EGGTIER:[])};";
+ "\n;globalThis.__OUT={WORLDS,SOON,BRIDGES:(typeof BRIDGES!==\"undefined\"?BRIDGES:[]),CYPAIR:(typeof CY_PAIR!==\"undefined\"?CY_PAIR:null),HOL,SHOP,MINI,GR,toyDuck,COLORS,YEL,buddyArt:(typeof errorDuck===\"function\"?errorDuck:null),\n NIGHT:(typeof NIGHT_DUCKS!==\"undefined\"?NIGHT_DUCKS:[]),DOTD:(typeof DOTD!==\"undefined\"?DOTD:[]),EGG:(typeof EGGDUCKS!==\"undefined\"?EGGDUCKS:[]),EGGTIER:(typeof EGGTIER!==\"undefined\"?EGGTIER:[])};";
 const el=()=>({innerHTML:"",style:{},classList:{add(){},remove(){},toggle(){}},addEventListener(){},appendChild(){},querySelector(){return el()},querySelectorAll(){return []},setAttribute(){}});
 const ctx={console,location:{search:""},localStorage:{getItem(){return null},setItem(){}},
  document:{getElementById:()=>el(),createElement:()=>el(),querySelector:()=>el(),querySelectorAll:()=>[],addEventListener(){},body:el()},
@@ -36,6 +36,13 @@ const art=d=>d.art?d.art():O.toyDuck(d.c,d.acc);
 for(const w of O.WORLDS){ const ds=(w.ducks||[]).slice(); if(w.special&&!ds.some(d=>d.id===w.special.id)) ds.push(Object.assign({},w.special,{special:true}));
   out.worlds.push({id:w.id,name:w.name,n:w.n,ducks:ds.map(d=>Object.assign({id:d.id,name:d.name,tier:d.tier,hint:d.hint,helper:!!d.helper,op:d.opacity||1,svg:art(d)},d.special?{special:true}:{}))}); }
 const WN=Object.fromEntries(O.WORLDS.map(w=>[w.id,w.name]));
+/* Areas between two worlds, like the Courtyard. Their ducks count toward the total, so they get a page right after the later of their two worlds. */
+const pairOf=c=>{ const src=c.id==="courtyard"&&O.CYPAIR?O.CYPAIR:null; if(src) return src.slice();
+  const ex=Object.values(c.areas||{}).flatMap(a=>Object.keys(a.exits||{}).map(k=>a.exits[k]).filter(v=>typeof v==="string"&&v.includes(":")).map(v=>v.split(":")[0]));
+  return [...new Set(ex)].filter(id=>WN[id]); };
+out.bridges=O.BRIDGES.map(c=>{ const pair=pairOf(c);
+  return {id:c.id,name:c.name,between:pair.map(id=>WN[id]),after:pair.map(id=>O.WORLDS.findIndex(w=>w.id===id)).reduce((a,b)=>Math.max(a,b),-1),
+   ducks:(c.ducks||[]).map(d=>({id:d.id,name:d.name,tier:d.tier,hint:d.hint,helper:!!d.helper,op:d.opacity||1,svg:art(d)}))}; });
 out.night=O.NIGHT.map(d=>({id:d.id,name:d.name,world:WN[d.world]||"",hint:d.hint,svg:d.art()}));
 out.guests=O.DOTD.map(d=>({id:"dd_"+d.k,name:d.name,svg:O.toyDuck(d.c,d.acc)}));
 out.eggs=O.EGG.map(d=>({id:d.id,name:d.name,rarity:O.EGGTIER[d.t]||"",svg:O.toyDuck(d.c,d.acc)}));
@@ -46,4 +53,4 @@ out.friend=O.buddyArt?{id:"friend",name:"Error Code Duck",svg:O.buddyArt()}:null
 out.soon=O.SOON.map(w=>({id:w.id,name:w.name}));
 out.defs=[...O.GR.values()].join("");
 fs.writeFileSync(process.argv[3],"/* Made by tools/quackers-ducks.js from the Quackers game. Do not edit by hand. */\nwindow.QUACKERS_DUCKS="+JSON.stringify(out)+";\n");
-console.log(out.worlds.map(w=>w.name+": "+w.ducks.length).join("\n"),"\nholiday",out.holiday.length,"shop",out.shop.length,"stars",out.stars.map(s=>s.game+"/"+s.name),"soon",JSON.stringify(out.soon),"night",out.night.length,"guests",out.guests.length,"eggs",out.eggs.length,"defs",out.defs.length);
+console.log(out.worlds.map(w=>w.name+": "+w.ducks.length).join("\n"),"\nholiday",out.holiday.length,"shop",out.shop.length,"stars",out.stars.map(s=>s.game+"/"+s.name),"soon",JSON.stringify(out.soon),"night",out.night.length,"guests",out.guests.length,"eggs",out.eggs.length,"bridges",out.bridges.map(c=>c.name+" "+c.ducks.length+" after "+c.after+" "+c.between),"defs",out.defs.length);
