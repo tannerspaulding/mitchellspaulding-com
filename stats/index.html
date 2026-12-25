@@ -229,6 +229,8 @@ td.r,th.r{text-align:right}
 .updated{font-family:var(--mono);font-size:.74rem;color:var(--ink-soft);margin:0;min-height:1.1em}
 .updated.warn{color:var(--bad)}
 .alert{font:inherit;font-weight:600;font-size:.9rem;text-align:left;border:2.5px solid var(--card-edge);background:var(--hi);color:#14233F;padding:10px 12px;box-shadow:3px 3px 0 var(--shadow);cursor:pointer}
+.alert.voice{display:block;text-decoration:none;background:var(--lime)}.alert[hidden]{display:none}
+.chip.booth{color:inherit;text-decoration:none;display:inline-flex;align-items:center;gap:6px}.chip.booth[hidden]{display:none}.chip.booth i{font-style:normal;background:var(--red);color:#fff;border-radius:9px;padding:0 6px;line-height:17px}
 .alert.hot{background:var(--red);color:#fff}
 .alert:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--shadow)}
 .views{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;border:2.5px solid var(--card-edge);background:var(--card);box-shadow:4px 4px 0 var(--shadow);position:sticky;top:8px;z-index:5}
@@ -267,6 +269,7 @@ td.r,th.r{text-align:right}
     <div class="mark"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="2" width="36" height="36" fill="var(--hi)" stroke="var(--card-edge)" stroke-width="2.5"/><path d="M10 28V12l5 9 5-9v16M30 15c-2-3-8-3-8 1 0 4 8 2 8 7 0 4-6 4-8 1" fill="none" stroke="#14233F" stroke-width="2.6" stroke-linecap="square"/></svg><span>QUACKERS STATS</span></div>
     <div class="topR">
       <button class="chip refresh" type="button" id="refresh" hidden aria-describedby="updated"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10a6 6 0 1 1-1.8-4.3M16 3v4h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"/></svg><span>Refresh</span></button>
+      <a class="chip booth" id="booth" href="voice/" hidden>Voice booth<i id="boothN" hidden></i></a>
       <button class="chip" type="button" id="logout" hidden>Log out</button>
     </div>
   </div>
@@ -299,6 +302,7 @@ td.r,th.r{text-align:right}
       </div>
       <div class="counts" id="counts"></div>
       <button type="button" class="alert" id="ideaAlert" hidden></button>
+      <a class="alert voice" id="voiceAlert" href="voice/" hidden></a>
     </section>
 
     <nav class="views" id="views" role="tablist" aria-label="Stats views" aria-orientation="horizontal">
@@ -549,7 +553,7 @@ const tok=()=>{ try{ return sessionStorage.getItem(TK)||""; }catch(_){ return ""
 async function api(path,opts={}){ const go=b=>fetch(b+path,{...opts,headers:{"Content-Type":"application/json",Authorization:"Bearer "+tok(),...(opts.headers||{})}});
   let r; if(PREVIEW){ r=await go(base); } else { try{ r=await go(base); }catch(e){ if(base===OLD_API) throw e; r=null; }
     if(base===API&&(!r||r.status===404)){ try{ const o=await go(OLD_API); if(o.status!==404){ base=OLD_API; r=o; } }catch(_){} if(!r) throw new Error("offline"); } } const j=await r.json().catch(()=>({ok:false,msg:"The stats server sent something odd. Try again."})); j.status=r.status; return j; }
-function show(on){ $("loginView").hidden=on; $("dash").hidden=!on; $("logout").hidden=!on; $("refresh").hidden=!on; }
+function show(on){ $("loginView").hidden=on; $("dash").hidden=!on; $("logout").hidden=!on; $("refresh").hidden=!on; $("booth").hidden=!on; }
 const live=()=>!$("dash").hidden;
 const clock=t=>new Date(t).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});
 function setUpdated(){
@@ -573,9 +577,15 @@ async function load(quiet){
       if(!j.ok){ try{ sessionStorage.removeItem(TK); }catch(_){} show(false); if(j.status===500) loginMsg("The stats server hit an error. If the database update in Cloudflare hasn't been run yet, run it, then try again."); else if(j.status!==401) loginMsg(j.msg||"Something went wrong."); else if(tok()) loginMsg("Please log in again."); return; }
       S=j; now=j.at;
     }
-    failed=false; lastLoad=Date.now(); show(true); draw();
+    failed=false; lastLoad=Date.now(); show(true); draw(); voiceCount(quiet===true);
   } finally { busy=false; setUpdated(); }
 }
+// Mitchell's voice booth: how many of the game's spoken lines still need a recording. The game writes the line list itself, so new lines count right away.
+let voiceAt=0; if(DEV) document.querySelectorAll("#booth,#voiceAlert").forEach(a=>{ a.href="voice/?dev"; });
+async function voiceCount(auto){ if(PREVIEW||(auto&&Date.now()-voiceAt<5*6e4)) return; voiceAt=Date.now();
+  try{ const [L,t]=await Promise.all([fetch(DEV?"https://dev.quackersgame.com/voice/lines.json":"https://quackersgame.com/voice/lines.json",{cache:"no-cache"}).then(r=>r.json()),fetch(API+"/v1/admin/voice",{headers:{Authorization:"Bearer "+tok()}}).then(r=>r.json())]);
+    if(!t.ok) return; const got=Object.fromEntries(t.takes.map(x=>[x.line,x.text])), n=L.lines.filter(l=>!l.extra&&got[l.id]!==l.text).length;
+    $("boothN").hidden=!n; $("boothN").textContent=n; $("voiceAlert").hidden=!n; $("voiceAlert").textContent=`${plural(n,"line")} in Quackers ${n===1?"needs":"need"} Mitchell's voice. Open the voice booth.`; }catch(_){} }
 // Preview only: make the sample numbers tick up a little on each refresh, so the refresh can be seen working.
 function nudge(){ const k=Math.random()<.6?1:0; S.today+=k; S.week+=k; S.daily[13].n+=k; if(Math.random()<.3){ S.players++; } if(S.usage){ const u=S.usage.today, r=20+Math.round(Math.random()*30); u.requests+=r; u.rowsWritten+=r*4; u.rowsRead+=r*25+S.readCost; S.usage.days[13].req=u.requests; S.usage.days[13].rw=u.rowsWritten; } S.opens.n+=k; }
 $("refresh").addEventListener("click",()=>{ lastAct=Date.now(); load(true); });
@@ -606,6 +616,7 @@ $("loginForm").addEventListener("submit",async e=>{ e.preventDefault();
   if(PREVIEW){ try{ sessionStorage.setItem(TK,"preview"); }catch(_){} $("pw").value=""; lastAct=Date.now(); load("first"); return; }
   let j; try{ j=await api("/v1/admin/login",{method:"POST",body:JSON.stringify({password:pw})}); }catch(_){ loginMsg("Can't reach the stats server. Check your connection and try again."); return; }
   if(!j.ok){ loginMsg(j.msg||"That password didn't work."); return; }
+  if(j.scope==="voice"){ try{ sessionStorage.setItem(TK,j.token); }catch(_){} location.href="voice/"+(DEV?"?dev":""); return; }
   try{ sessionStorage.setItem(TK,j.token); }catch(_){} $("pw").value=""; lastAct=Date.now(); load("first"); });
 $("logout").addEventListener("click",()=>{ try{ sessionStorage.removeItem(TK); }catch(_){} S=null; lastLoad=0; show(false); loginMsg(""); setUpdated(); });
 document.querySelectorAll("[data-kind]").forEach(b=>b.addEventListener("click",()=>{ if(b.dataset.kind===kind) return; kind=b.dataset.kind; try{ localStorage.setItem(KK,kind); }catch(_){} lastAct=Date.now(); setShow(); load("kind"); }));

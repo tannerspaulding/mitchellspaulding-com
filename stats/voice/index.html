@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Quackers voice booth</title>
+<link rel="apple-touch-icon" sizes="180x180" href="/stats/icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/stats/icon-192.png">
+<meta name="apple-mobile-web-app-title" content="Voice booth">
+<meta name="theme-color" content="#8fd3fb">
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Grandstander:wght@700;800;900&display=swap">
+<style>
+/* Mitchell's voice booth, made for a phone first. No recording is ever in this file: they come from the stats Worker after the login, and go back there. */
+:root{color-scheme:light;--ink:#173A5E;--duck:#FFCB2F;--pond:#2387D9;--lily:#3FB86A;--red:#D93A2F;--dim:#456382;--show:"Grandstander","Baloo 2","Arial Rounded MT Bold",system-ui,sans-serif;--body:"Andika","Trebuchet MS",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{background:#6cc35a;-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;color:var(--ink);font:17px/1.45 var(--body);background:linear-gradient(#8fd3fb 0,#d9f1ff 420px,#8fd86f 420px,#6cc35a 1200px) no-repeat #6cc35a;overflow-x:clip;-webkit-tap-highlight-color:transparent;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+button,.btn{font:900 1rem/1.2 var(--show);color:var(--ink);cursor:pointer;border:3px solid var(--ink);border-radius:999px;background:#fff;min-height:48px;padding:8px 18px;box-shadow:0 4px 0 var(--ink);touch-action:manipulation}
+button:active{transform:translateY(4px);box-shadow:none}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:4px solid var(--pond);outline-offset:3px}
+main{max-width:1120px;margin:0 auto}
+.top{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;margin-bottom:10px}
+h1{font:900 clamp(1.45rem,6vw,2.6rem)/1.05 var(--show);margin:0;flex:1}
+.link{background:none;border:0;box-shadow:none;font:700 .95rem/1.3 var(--body);text-decoration:underline;padding:8px 4px;min-height:44px;color:var(--ink);display:inline-flex;align-items:center;cursor:pointer}.link:active{transform:none}
+#need{background:var(--duck);border:4px solid var(--ink);border-radius:20px;box-shadow:0 5px 0 var(--ink);padding:10px 16px 12px;margin-bottom:14px}
+#need.ok{background:#c9f2d6}#need h2{font:900 1.3rem/1.15 var(--show);margin:0}#need p{margin:2px 0 0}
+#bar{height:14px;border:3px solid var(--ink);border-radius:9px;background:#fff;overflow:hidden;margin-top:8px}#bar i{display:block;height:100%;width:0;background:var(--lily)}
+.cols{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+#stage,#listBox,#login{background:#fff;border:4px solid var(--ink);border-radius:24px;box-shadow:0 6px 0 var(--ink);padding:14px}
+#say{display:grid;grid-template-columns:70px minmax(0,1fr);gap:16px;align-items:end}
+.mitch{width:70px;height:124px;display:block}
+.mitch .mouth{transform-box:fill-box;transform-origin:50% 0}.talking .mouth{animation:talk .18s ease-in-out infinite alternate}@keyframes talk{to{transform:scaleY(1.9)}}
+.bubble{position:relative;background:#fff6d2;border:3.5px solid var(--ink);border-radius:20px;padding:12px 14px;margin-bottom:12px;display:flex;flex-direction:column;gap:6px}
+.bubble:before,.bubble:after{content:"";position:absolute;border:11px solid transparent;border-left:0;left:-17px;bottom:22px;border-right:15px solid var(--ink)}.bubble:after{left:-11px;border-right-color:#fff6d2}
+#text{font:800 1.28rem/1.25 var(--show);margin:0}
+#when{margin:0;color:var(--dim);display:flex;align-items:center;gap:8px;font-size:.95rem;line-height:1.3}#when img{width:42px;height:42px;flex:none}
+#act{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center;min-height:104px;margin-top:2px}
+#big{font-size:1.4rem;color:#fff;background:var(--red);padding:14px 30px;min-height:74px;display:flex;align-items:center;gap:12px}
+#big:before{content:"";width:22px;height:22px;border-radius:50%;background:#fff;flex:none}
+.rec #big:before{border-radius:5px}.rec #big{box-shadow:0 4px 0 var(--ink),0 0 0 calc(4px + var(--lvl,0)*26px) #e8423a44}
+#num{font:900 5rem/1 var(--show);margin:0}
+#keep{background:var(--lily);color:#0c2a45;font-size:1.3rem;padding:12px 28px;min-height:66px}#play{background:#c9e8ff;font-size:1.1rem;min-height:58px}
+#time{font:900 1.3rem/1 var(--show);min-width:3.2em;margin:0;font-variant-numeric:tabular-nums}
+#note{text-align:center;margin:8px auto 0;min-height:1.5em;font-weight:700}.bad{color:#a31c15}
+.row{display:flex;flex-wrap:wrap;gap:0 18px;justify-content:center;margin-top:4px}#file{position:absolute;opacity:0;width:1px;height:1px}
+label:focus-within{outline:4px solid var(--pond);outline-offset:3px;border-radius:8px}
+#help{background:#ffe9e6;border:3.5px solid var(--ink);border-radius:18px;padding:12px 16px 16px;margin-top:4px}#help h2{font:900 1.25rem/1.15 var(--show);margin:0 0 4px}#help ol{margin:0 0 12px;padding-left:1.4em}#help li{margin:5px 0}
+#listBox{padding:4px 8px 12px}#listBox h2{font:900 1.1rem/1.2 var(--show);margin:14px 8px 4px}#listBox p{margin:0 8px 6px;font-size:.95rem;color:var(--dim)}
+.ln{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;box-shadow:none;border-radius:14px;padding:5px 8px;font-weight:800;min-height:54px;background:none}.ln:active{transform:none}
+.ln[aria-current=true]{background:var(--duck)}.ln img{width:40px;height:40px;flex:none}.ln span{flex:1}.ln small{display:block;font:400 .85rem/1.3 var(--body);color:var(--dim)}.ln[aria-current=true] small{color:var(--ink)}
+.ln b{font:700 .82rem/1.2 var(--body);border-radius:999px;padding:4px 9px;background:#ffe0dc;color:#8c1a13;flex:none}.ln b.ok{background:#d6f4de;color:#125a2f}
+#more{margin:12px 8px 0;min-height:44px}
+#adult{margin-top:20px;background:#ffffffe6;border-radius:18px;padding:14px 18px 18px}#adult h2,#login h2{font:900 1.15rem/1.2 var(--show);margin:0 0 6px}#adult p{margin:0 0 8px;max-width:70ch}
+#login{max-width:430px;margin:7vh auto 0;padding:20px}#login form{display:flex;flex-direction:column;gap:10px;margin-top:10px}#login label{font-weight:700}#login p{margin:0}
+#pw{font:400 1.1rem/1.3 var(--body);color:var(--ink);border:3px solid var(--ink);border-radius:14px;background:#f6fbff;padding:11px 12px;width:100%}#login button{background:var(--duck);font-size:1.15rem;min-height:56px}
+#dev{background:#b3246f;color:#fff;font-weight:700;text-align:center;padding:6px;border-radius:12px;margin-bottom:8px}
+@media(min-width:900px){.cols{grid-template-columns:minmax(0,1fr) 370px;align-items:start}#stage{padding:22px 26px;position:sticky;top:14px}#say{grid-template-columns:140px minmax(0,1fr);gap:24px}.mitch{width:140px;height:240px}.bubble{padding:18px 22px;margin-bottom:34px;min-height:170px;justify-content:center}#text{font-size:1.85rem}#when img{width:54px;height:54px}#act{min-height:128px}}
+@media(prefers-reduced-motion:reduce){.talking .mouth{animation:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="r2a2f3a" cx="34%" cy="28%" r="80%"><stop offset="0" stop-color="#95979d"/><stop offset=".55" stop-color="#2a2f3a"/><stop offset="1" stop-color="#243346"/></radialGradient><radialGradient id="r3b4252" cx="34%" cy="28%" r="80%"><stop offset="0" stop-color="#9da1a9"/><stop offset=".55" stop-color="#3b4252"/><stop offset="1" stop-color="#2f3f56"/></radialGradient><radialGradient id="r22262e" cx="34%" cy="28%" r="80%"><stop offset="0" stop-color="#919397"/><stop offset=".55" stop-color="#22262e"/><stop offset="1" stop-color="#1e2d3e"/></radialGradient><radialGradient id="r2f9e5b" cx="34%" cy="28%" r="80%"><stop offset="0" stop-color="#97cfad"/><stop offset=".55" stop-color="#2f9e5b"/><stop offset="1" stop-color="#277c5c"/></radialGradient><radialGradient id="rf7d3bb" cx="34%" cy="28%" r="80%"><stop offset="0" stop-color="#fbe9dd"/><stop offset=".55" stop-color="#f7d3bb"/><stop offset="1" stop-color="#ab9f9b"/></radialGradient><radialGradient id="r5a3825" cx="34%" cy="28%" r="80%"><stop offset="0" stop-color="#ad9c92"/><stop offset=".55" stop-color="#5a3825"/><stop offset="1" stop-color="#433938"/></radialGradient><radialGradient id="rc0465a" cx="34%" cy="28%" r="80%"><stop offset="0" stop-color="#e0a3ad"/><stop offset=".55" stop-color="#c0465a"/><stop offset="1" stop-color="#87425b"/></radialGradient></defs></svg>
+<main>
+<div id="dev" hidden>DEV: test recordings, not the real ones</div>
+<div class="top"><h1>Quackers voice booth</h1><a class="link" id="stats" href="../" hidden>Stats</a><button type="button" class="link" id="logout" hidden>Log out</button></div>
+
+<section id="login" aria-labelledby="lh" hidden><h2 id="lh">This is Mitchell's recording room</h2><p>It needs the password, so nobody else can hear or save a recording.</p>
+  <form id="form"><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password"><p class="bad" id="err" role="alert" hidden></p><button type="submit">Open the booth</button></form></section>
+
+<div id="booth" hidden>
+<section id="need" aria-live="polite"><h2 id="needT">Getting the lines...</h2><p id="needP"></p><div id="bar" aria-hidden="true"><i></i></div></section>
+<div class="cols">
+<section id="stage" aria-label="Record this line" hidden>
+  <div id="say"><svg class="mitch" id="mitch" viewBox="-50 -100 100 166" aria-hidden="true"><ellipse cx="0" cy="60" rx="30" ry="6" fill="#173A5E" opacity=".16"/>
+  <path d="M-15 18 L-16 52 H-3 L-1 26 L1 26 L3 52 H16 L15 18 Z" fill="url(#r2a2f3a)" stroke="#173A5E" stroke-opacity=".3" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M-19 52 Q-19 46 -10 46 H-2 Q0 52 -4 56 H-17 Q-20 56 -19 52 Z M19 52 Q19 46 10 46 H2 Q0 52 4 56 H17 Q20 56 19 52 Z" fill="url(#r3b4252)" stroke="#173A5E" stroke-opacity=".26" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M-20 -12 Q-34 -22 -36 -44" fill="none" stroke="#173A5E" stroke-opacity=".3" stroke-width="12.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M-20 -12 Q-34 -22 -36 -44" fill="none" stroke="#f2c7ab" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <g transform="translate(-37 -50) rotate(-12)"><ellipse rx="8" ry="9" fill="#f2c7ab" stroke="#173A5E" stroke-opacity=".26" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M-6 -6 V-13 M-2 -8 V-16 M2 -8 V-16 M6 -6 V-12" stroke="#f2c7ab" stroke-width="3.4" stroke-linecap="round"/><path d="M-6 -6 V-13 M-2 -8 V-16 M2 -8 V-16 M6 -6 V-12" fill="none" stroke="#173A5E" stroke-opacity=".26" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/></g>
+  <path d="M20 -12 Q32 2 22 14" fill="none" stroke="#173A5E" stroke-opacity=".3" stroke-width="12.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 -12 Q32 2 22 14" fill="none" stroke="#f2c7ab" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><circle cx="21" cy="15" r="5.6" fill="#f2c7ab" stroke="#173A5E" stroke-opacity=".26" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+  <rect x="22" y="2" width="9" height="8" rx="2.4" fill="url(#r22262e)" transform="rotate(30 26 6)"/>
+  <path d="M-22 -16 Q-22 -22 -12 -24 H12 Q22 -22 22 -16 L26 -6 L19 -2 L18 22 Q0 26 -18 22 L-19 -2 L-26 -6 Z" fill="url(#r2f9e5b)" stroke="#173A5E" stroke-opacity=".3" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M-8 -24 Q0 -18 8 -24" fill="none" stroke="#1e7a44" stroke-width="2.4" stroke-linecap="round"/>
+  <rect x="-5" y="-30" width="10" height="9" fill="#f2c7ab"/>
+  <ellipse cx="-24" cy="-50" rx="5" ry="6.5" fill="#f2c7ab" stroke="#173A5E" stroke-opacity=".26" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="24" cy="-50" rx="5" ry="6.5" fill="#f2c7ab" stroke="#173A5E" stroke-opacity=".26" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+  <ellipse cx="0" cy="-50" rx="24" ry="25" fill="url(#rf7d3bb)" stroke="#173A5E" stroke-opacity=".3" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M-25 -46 Q-31 -76 -10 -78 L-12 -90 L0 -79 L4 -94 L10 -78 Q25 -80 27 -64 L31 -70 Q32 -55 25 -45 Q25 -57 19 -61 L15 -55 L10 -62 L4 -56 L-2 -63 L-8 -57 L-13 -63 Q-22 -58 -25 -46 Z" fill="url(#r5a3825)" stroke="#173A5E" stroke-opacity=".3" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M-6 -86 Q-2 -82 0 -79" fill="none" stroke="#7a5038" stroke-width="2" stroke-linecap="round"/>
+  <g fill="#ffffff" fill-opacity=".35" stroke="#a9b4c0" stroke-width="2.4"><rect x="-19" y="-55" width="15" height="11" rx="3.4"/><rect x="4" y="-55" width="15" height="11" rx="3.4"/></g>
+  <path d="M-4 -50 H4 M-19 -51 L-23 -52 M19 -51 L23 -52" stroke="#a9b4c0" stroke-width="2.2" stroke-linecap="round"/>
+  <ellipse cx="-11.5" cy="-49.5" rx="2.4" ry="3" fill="#2a2f3a"/><ellipse cx="11.5" cy="-49.5" rx="2.4" ry="3" fill="#2a2f3a"/><circle cx="-10.6" cy="-50.6" r=".9" fill="#fff"/><circle cx="12.4" cy="-50.6" r=".9" fill="#fff"/>
+  <ellipse cx="-15" cy="-38" rx="4" ry="2.4" fill="#ff8fb1" opacity=".55"/><ellipse cx="15" cy="-38" rx="4" ry="2.4" fill="#ff8fb1" opacity=".55"/>
+  <path d="M0 -44 Q2 -41 0 -40" fill="none" stroke="#c98f72" stroke-width="1.6" stroke-linecap="round"/>
+  <g class="mouth"><path d="M-10 -35 Q0 -26 10 -35 Q0 -33 -10 -35 Z" fill="url(#rc0465a)" stroke="#173A5E" stroke-opacity=".26" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M-8.4 -34.4 Q0 -32.2 8.4 -34.4 L8 -31.6 Q0 -29.4 -8 -31.6 Z" fill="#ffffff"/>
+  <path d="M-7.6 -33 H7.6" stroke="#9aa6b2" stroke-width="1.2"/><rect x="-6.9" y="-33.9" width="1.8" height="1.8" fill="#8f9aa6"/><rect x="-3.9" y="-33.9" width="1.8" height="1.8" fill="#8f9aa6"/><rect x="-0.9" y="-33.9" width="1.8" height="1.8" fill="#8f9aa6"/><rect x="2.1" y="-33.9" width="1.8" height="1.8" fill="#8f9aa6"/><rect x="5.1" y="-33.9" width="1.8" height="1.8" fill="#8f9aa6"/></g></svg>
+    <div class="bubble"><p id="text"></p><p id="when"><img id="art" alt=""><span id="whenT"></span></p></div></div>
+  <div id="act"><p id="num" aria-live="assertive" hidden></p><button type="button" id="play" hidden>Hear it</button><button type="button" id="big">Record</button><p id="time" hidden>0.0</p><button type="button" id="keep" hidden>Keep it</button></div>
+  <div id="help" role="alert" hidden><h2>The microphone is off</h2><ol><li>Did a question about the microphone pop up? Press Try the microphone again and choose Allow.</li><li>On an iPhone: tap the button at the left end of the address bar, open the settings for this website, and set Microphone to Allow. Then reload the page.</li><li>Opened this inside another app? Open it in Safari or Chrome instead.</li></ol><button type="button" id="again">Try the microphone again</button></div>
+  <p id="note" role="status"></p>
+  <div class="row"><button type="button" class="link" id="skip">Skip this line</button><label class="link" id="fileL"><input type="file" id="file" accept="audio/*,.m4a,.mp3,.wav">Use a sound file</label><button type="button" class="link" id="del" hidden>Delete this recording</button></div>
+</section>
+<section id="listBox" aria-label="All the lines"><div id="list"></div></section>
+</div>
+<section id="adult"><h2>For the grown-up</h2>
+<p>Recordings are kept behind this password only. The game changes when you say so, and any line without a recording keeps the computer voice.</p>
+<p>To put them in the game, save them as one file here and send it to Claude in the Quackers channel.</p>
+<button type="button" id="pack">Get the recordings file ready</button> <button type="button" id="share" hidden>Save the file</button><p id="packN" role="status"></p></section>
+</div>
+</main>
+<script type="module">
+const $=i=>document.getElementById(i);
+/* Same servers and login as the stats page. Add ?dev for the dev site's test data. */
+const DEV=/[?&]dev(=|&|$)/.test(location.search), API=DEV?"https://quackers-stats-dev.tannerspaulding81.workers.dev":"https://quackers-stats.tannerspaulding81.workers.dev", TK=DEV?"qs-token-dev":"qs-token";
+/* The game writes this list itself each time it is built, so new lines and changed words show up here by themselves. */
+const LINES=DEV?"https://dev.quackersgame.com/voice/lines.json":"https://quackersgame.com/voice/lines.json";
+const MAX=25, MAXFILE=1300000;
+$("dev").hidden=!DEV; if(DEV) $("stats").href="../?dev";
+let L=[], BY={}, ART={}, cur=null, mode="idle", saved={}, drafts={}, clips={}, busy=false, extra=false, delAsk=false, helpOn=false;
+let stream=null, mr=null, ctx=null, raf=0, peak=0, t0=0, cancelCount=null, player=null, purl="", stopping=false, micOK=false;
+const store=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem(k); v===null?localStorage.removeItem(k):localStorage.setItem(k,v); }catch(e){ return null; } };
+micOK=store("qv-mic")==="1";
+const fresh=l=>saved[l.id]&&saved[l.id].text===l.text, todo=()=>L.filter(l=>!l.extra&&!fresh(l));
+const next=()=>{ const i=L.indexOf(cur), o=[...L.slice(i+1),...L.slice(0,i)].filter(l=>extra||!l.extra); return o.find(l=>!fresh(l)&&!drafts[l.id])||o[0]||cur; };
+const note=(t,bad)=>{ $("note").textContent=t||""; $("note").classList.toggle("bad",!!bad); };
+const plural=(n,w)=>`${n} ${w}${n===1?"":"s"}`;
+
+/* ---------- login and server ---------- */
+const tok=()=>{ try{ return sessionStorage.getItem(TK)||""; }catch(e){ return ""; } }, setTok=t=>{ try{ t?sessionStorage.setItem(TK,t):sessionStorage.removeItem(TK); }catch(e){} };
+async function api(path,body){ const r=await fetch(API+path,{method:body?"POST":"GET",headers:{"Content-Type":"application/json",Authorization:"Bearer "+tok()},body:body?JSON.stringify(body):undefined}); const j=await r.json().catch(()=>({ok:false})); j.status=r.status;
+  if(r.status===401&&path!=="/v1/admin/login"){ setTok(""); showLogin("Please log in again. Anything you haven't kept yet is still here."); throw Object.assign(new Error("login"),{login:true}); } return j; }
+function showLogin(msg){ stopPlay(); $("booth").hidden=$("logout").hidden=$("stats").hidden=true; $("login").hidden=false; $("err").hidden=!msg; $("err").textContent=msg||""; }
+$("form").onsubmit=async e=>{ e.preventDefault(); const pw=$("pw").value; if(!pw){ showLogin("Type the password first."); return; } let j; try{ j=await api("/v1/admin/login",{password:pw}); }catch(x){ showLogin("I can't reach the server. Check the internet and try again."); return; }
+  if(!j.ok){ showLogin(j.msg||"That password didn't work."); return; } $("pw").value=""; setTok(j.token); open(); };
+$("logout").onclick=()=>{ if(mode!=="idle") abort(); setTok(""); saved={}; clips={}; drafts={}; showLogin(); };
+async function open(){ $("login").hidden=true; $("booth").hidden=$("logout").hidden=false; $("stats").hidden=tok()[0]==="v"; $("needT").textContent="Getting the lines..."; $("needP").textContent="";
+  try{ const [d,t]=await Promise.all([fetch(LINES,{cache:"no-cache"}).then(r=>{ if(!r.ok) throw new Error("lines"); return r.json(); }),api("/v1/admin/voice")]);
+    if(t.status===404){ off("The booth isn't switched on yet","A grown-up needs to update the stats Worker in Cloudflare first."); return; } if(!t.ok) throw new Error("takes");
+    L=d.lines; ART=d.art||{}; BY=Object.fromEntries(L.map(l=>[l.id,l])); saved=Object.fromEntries(t.takes.map(x=>[x.line,x]));
+    if(!cur||!BY[cur.id]) cur=todo()[0]||L[0]; else cur=BY[cur.id]; if(cur.extra) extra=true; $("stage").hidden=$("listBox").hidden=false; draw(); }
+  catch(e){ if(!e.login) off("I can't get the lines right now","Check the internet, then reload this page."); } }
+function off(t,p){ $("need").className=""; $("needT").textContent=t; $("needP").textContent=p; $("stage").hidden=$("listBox").hidden=true; }
+
+/* ---------- drawing ---------- */
+const pic=l=>ART[l.art]?"data:image/svg+xml,"+encodeURIComponent(ART[l.art]):""; const pics={}; const picOf=l=>pics[l.art]||(pics[l.art]=pic(l));
+function row(l){ const b=document.createElement("button"), i=document.createElement("img"), s=document.createElement("span"), m=document.createElement("small"), t=document.createElement("b"); b.type="button"; b.className="ln"; b.dataset.id=l.id; i.alt=""; i.src=picOf(l); s.textContent=l.name; m.textContent=l.world; if(l.kind!=="hello"&&l.name!==l.world) s.append(m);
+  t.textContent=drafts[l.id]?"Not saved":fresh(l)?"Done":saved[l.id]?"Words changed":l.extra?"":"Record me"; t.className=fresh(l)&&!drafts[l.id]?"ok":""; t.hidden=!t.textContent; b.setAttribute("aria-current",l===cur); b.append(i,s,t); b.onclick=()=>{ pick(l); $("stage").scrollIntoView({block:"start",behavior:"smooth"}); }; return b; }
+function group(title,about,ls){ if(!ls.length) return []; const h=document.createElement("h2"); h.textContent=title; const o=[h]; if(about){ const p=document.createElement("p"); p.textContent=about; o.push(p); } return o.concat(ls.map(row)); }
+function drawList(){ const T=todo(), done=L.filter(l=>!l.extra&&fresh(l)), X=L.filter(l=>l.extra), box=$("list"), o=[...group(`Needs your voice (${T.length})`,"",T),...group(`Done (${done.length})`,"Tap one to hear it or do it again.",done)];
+  if(X.length){ if(extra) o.push(...group("Extra hellos","Only if you want to. Record one and that world gets its own hello.",X)); else { const b=document.createElement("button"); b.type="button"; b.id="more"; b.textContent=`Show ${X.length} extra lines`; b.onclick=()=>{ extra=true; drawList(); }; o.push(b); } } box.replaceChildren(...o); }
+function drawNeed(){ const T=todo(), n=T.length, all=L.filter(l=>!l.extra).length, ch=T.filter(l=>saved[l.id]).length; $("need").className=n?"":"ok"; $("needT").textContent=n?`${plural(n,"line")} ${n===1?"needs":"need"} your voice`:"All caught up!";
+  $("needP").textContent=n?(ch?`${ch===n?(n===1?"Its words":"Their words"):ch+" of them had words that"} changed in the game, so ${ch===1?"it needs":"they need"} a new recording.`:`${all-n} of ${all} done.`):"New lines show up here by themselves when the game gets them."; $("bar").firstChild.style.width=(all?100*(all-n)/all:0)+"%"; }
+function draw(){ if(!cur) return; $("stage").className=mode==="rec"?"rec":""; $("mitch").classList.toggle("talking",mode==="rec"||mode==="playing");
+  $("text").textContent=cur.text; $("whenT").textContent=cur.when; if($("art").dataset.k!==cur.art){ $("art").dataset.k=cur.art; $("art").src=picOf(cur); }
+  const dr=!!drafts[cur.id], has=dr||!!saved[cur.id], still=mode==="idle"||mode==="playing";
+  $("big").hidden=mode==="count"||helpOn; $("big").disabled=busy; $("big").textContent=mode==="rec"?"Stop":!micOK?(busy?"Asking...":"Turn on the microphone"):has?"Try again":"Record"; $("help").hidden=!helpOn||!still; $("act").hidden=helpOn&&still&&!has;
+  $("play").hidden=!(still&&has); $("play").textContent=mode==="playing"?"Stop":"Hear it"; $("play").disabled=busy; $("keep").hidden=!(still&&dr); $("keep").disabled=busy; $("keep").textContent=busy?"Saving...":"Keep it";
+  $("num").hidden=mode!=="count"; $("time").hidden=mode!=="rec"; $("del").hidden=!(still&&saved[cur.id]&&!dr); $("del").textContent=delAsk?"Yes, delete it":"Delete this recording"; $("skip").disabled=$("file").disabled=!still||busy; drawNeed(); drawList(); }
+function pick(l){ if(busy) return; if(mode==="rec"||mode==="count") abort(); stopPlay(); cur=l; mode="idle"; delAsk=false; note(saved[l.id]&&!fresh(l)?"The words changed since you recorded this one. Say the new words!":""); draw(); }
+
+/* ---------- recording ---------- */
+const session=t=>{ try{ if(navigator.audioSession) navigator.audioSession.type=t; }catch(e){} };
+function closeMic(){ cancelAnimationFrame(raf); if(stream) stream.getTracks().forEach(t=>t.stop()); stream=null; if(ctx){ ctx.close().catch(()=>{}); ctx=null; } $("stage").style.removeProperty("--lvl"); session("playback"); }
+function abort(){ if(cancelCount) cancelCount(); if(mr&&mr.state!=="inactive"){ mr.ondataavailable=mr.onstop=null; try{ mr.stop(); }catch(e){} } mr=null; closeMic(); mode="idle"; }
+function trouble(e){ const n=e&&e.name; if(n==="NotAllowedError"||n==="SecurityError"){ micOK=false; store("qv-mic",null); helpOn=true; draw(); note(""); $("help").scrollIntoView({block:"nearest"}); return; } draw();
+  note(n==="NotFoundError"?"I can't find a microphone here. Try another phone or computer.":n==="NotReadableError"?"Another app is using the microphone. Close it and try again.":"The microphone didn't start. Try again.",true); }
+const askMic=()=>{ if(!navigator.mediaDevices||!window.MediaRecorder) return Promise.reject(Object.assign(new Error("none"),{name:"NotAllowedError"})); session("play-and-record"); return navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:false,noiseSuppression:true,autoGainControl:true}}); };
+/* The first press only turns the microphone on, so the question comes up by itself and not in the middle of a line. */
+async function turnOn(){ if(busy) return; stopPlay(); helpOn=false; busy=true; draw(); note("If your phone asks about the microphone, choose Allow."); let s;
+  try{ s=await askMic(); }catch(e){ busy=false; session("playback"); trouble(e); return; } s.getTracks().forEach(t=>t.stop()); session("playback"); busy=false; micOK=true; store("qv-mic","1"); draw(); note("The microphone works! Press Record when you're ready."); }
+async function record(){ stopPlay(); delAsk=false; note(""); busy=true;
+  /* Made during the tap itself, because iPhones keep it silent otherwise. It only draws how loud you are. */
+  try{ ctx=new (window.AudioContext||window.webkitAudioContext)(); ctx.resume&&ctx.resume().catch(()=>{}); }catch(e){ ctx=null; } draw(); let s;
+  try{ s=await askMic(); }catch(e){ busy=false; closeMic(); trouble(e); return; } stream=s; busy=false; const line=cur, chunks=[]; peak=0; let heard=false;
+  let an=null, buf; try{ an=ctx.createAnalyser(); an.fftSize=1024; ctx.createMediaStreamSource(stream).connect(an); buf=new Uint8Array(an.fftSize); }catch(e){ an=null; }
+  const tick=()=>{ if(!stream) return; if(an&&ctx&&ctx.state==="running"){ heard=true; an.getByteTimeDomainData(buf); let m=0; for(const v of buf) m=Math.max(m,Math.abs(v-128)/128); if(mode==="rec") peak=Math.max(peak,m); $("stage").style.setProperty("--lvl",Math.min(1,m*1.6).toFixed(2)); }
+    if(mode==="rec"){ const x=(performance.now()-t0)/1000; $("time").textContent=x.toFixed(1); if(x>=MAX) stop(); } raf=requestAnimationFrame(tick); }; tick();
+  const type=["audio/mp4;codecs=mp4a.40.2","audio/webm;codecs=opus","audio/mp4","audio/ogg;codecs=opus"].find(t=>MediaRecorder.isTypeSupported(t));
+  try{ mr=new MediaRecorder(stream,{...(type?{mimeType:type}:{}),audioBitsPerSecond:96000}); }catch(e){ closeMic(); trouble(e); return; }
+  const me=mr; mr.ondataavailable=e=>{ if(e.data&&e.data.size) chunks.push(e.data); };
+  mr.onstop=()=>{ const secs=(performance.now()-t0)/1000, blob=new Blob(chunks,{type:(me.mimeType||type||"audio/mp4").split(";")[0]}); mr=null; closeMic(); mode="idle"; if(!blob.size){ draw(); note("Nothing was recorded. Try again.",true); return; }
+    drafts[line.id]={blob,secs:+secs.toFixed(1)}; draw(); if(secs<1) note("That was very short. Hear it, then try again if it got cut off.",true); else if(heard&&peak<.06) note("That was very quiet. Hold the phone closer and try again.",true); else { note("Hear it, then keep it or try again."); play(); } };
+  /* 3, 2, 1. The recorder starts on 1, so the first word is never cut off; the quiet start is trimmed later. */
+  mode="count"; $("num").textContent="3"; draw(); let gone=false; cancelCount=()=>{ gone=true; cancelCount=null; }; const wait=ms=>new Promise(r=>setTimeout(r,ms));
+  await wait(650); if(gone) return; $("num").textContent="2"; await wait(650); if(gone) return; $("num").textContent="1"; mr.start(); t0=performance.now(); await wait(550); if(gone) return;
+  cancelCount=null; t0=performance.now(); mode="rec"; $("time").textContent="0.0"; draw(); note("Say the words in the bubble, then press Stop."); }
+function stop(){ if(stopping||!mr) return; stopping=true; setTimeout(()=>{ stopping=false; if(mr&&mr.state!=="inactive") mr.stop(); },250); }
+
+/* ---------- listening ---------- */
+function stopPlay(){ if(player){ player.onended=player.onerror=null; player.pause(); player=null; } if(purl){ URL.revokeObjectURL(purl); purl=""; } if(mode==="playing") mode="idle"; }
+async function clip(l){ const s=saved[l.id], c=clips[l.id]; if(c&&c.at===s.at) return c.blob; const j=await api("/v1/admin/voice/clip?line="+encodeURIComponent(l.id)); if(!j.ok) throw new Error("clip"); const b=atob(j.audio), u=new Uint8Array(b.length); for(let i=0;i<b.length;i++) u[i]=b.charCodeAt(i); const blob=new Blob([u],{type:j.mime}); clips[l.id]={at:j.at,blob}; return blob; }
+async function play(){ if(mode==="playing"){ stopPlay(); draw(); return; } const l=cur; let blob=drafts[l.id]&&drafts[l.id].blob;
+  try{ if(!blob){ busy=true; draw(); try{ blob=await clip(l); }finally{ busy=false; draw(); } } if(cur!==l||mode!=="idle") return; session("playback");
+    purl=URL.createObjectURL(blob); player=new Audio(purl); const p=player, end=()=>{ if(player===p){ stopPlay(); draw(); } }; p.onended=end; p.onerror=()=>{ end(); note("This one won't play on this device. Try recording it again.",true); }; mode="playing"; draw(); await p.play(); }
+  catch(e){ if(e&&(e.name==="AbortError"||e.login)) return; stopPlay(); draw(); if(e&&e.name==="NotAllowedError") note("Press Hear it to listen."); else note("I couldn't play that. Try again in a moment.",true); } }
+
+/* ---------- keeping ---------- */
+const b64=blob=>new Promise((ok,no)=>{ const r=new FileReader(); r.onload=()=>ok(String(r.result).split(",")[1]||""); r.onerror=no; r.readAsDataURL(blob); });
+async function keep(){ const l=cur, dr=drafts[l.id]; if(!dr||busy) return; stopPlay(); busy=true; note(""); draw();
+  try{ const j=await api("/v1/admin/voice/save",{line:l.id,text:l.text,mime:dr.blob.type,secs:dr.secs||0,audio:await b64(dr.blob)}); if(!j.ok) throw Object.assign(new Error("save"),{say:j.msg});
+    saved[l.id]=j.take; clips[l.id]={at:j.take.at,blob:dr.blob}; delete drafts[l.id]; busy=false; const left=todo().length; if(!left&&!l.extra){ draw(); note("Saved! That was the last one."); $("need").scrollIntoView({block:"center",behavior:"smooth"}); } else { pick(next()); note("Saved! Here's the next one."); } }
+  catch(e){ busy=false; draw(); note(e&&e.say||"It didn't save. Your recording is still here, so press Keep it again.",true); } }
+async function remove(){ if(!delAsk){ delAsk=true; draw(); note("Delete this recording for good?"); return; } const l=cur; delAsk=false; stopPlay(); busy=true; draw();
+  try{ const j=await api("/v1/admin/voice/delete",{line:l.id}); if(!j.ok) throw 0; delete saved[l.id]; delete clips[l.id]; busy=false; draw(); note("Deleted."); }catch(e){ busy=false; draw(); note("It didn't delete. Try again.",true); } }
+
+/* ---------- one file with every recording, for the grown-up ---------- */
+const CRC=(()=>{ const t=new Uint32Array(256); for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c=c&1?0xEDB88320^(c>>>1):c>>>1; t[n]=c>>>0; } return u=>{ let c=0xFFFFFFFF; for(const b of u) c=t[(c^b)&255]^(c>>>8); return (c^0xFFFFFFFF)>>>0; }; })();
+function zip(files){ const enc=new TextEncoder(), out=[], dir=[]; let at=0; for(const f of files){ const n=enc.encode(f.name), d=f.data, c=CRC(d), h=new DataView(new ArrayBuffer(30)), k=new DataView(new ArrayBuffer(46));
+    h.setUint32(0,0x04034b50,true); h.setUint16(4,20,true); h.setUint16(12,33,true); h.setUint32(14,c,true); h.setUint32(18,d.length,true); h.setUint32(22,d.length,true); h.setUint16(26,n.length,true);
+    k.setUint32(0,0x02014b50,true); k.setUint16(4,20,true); k.setUint16(6,20,true); k.setUint16(14,33,true); k.setUint32(16,c,true); k.setUint32(20,d.length,true); k.setUint32(24,d.length,true); k.setUint16(28,n.length,true); k.setUint32(42,at,true);
+    out.push(h.buffer,n,d); dir.push(k.buffer,n); at+=30+n.length+d.length; }
+  const size=dir.reduce((s,x)=>s+(x.byteLength),0), e=new DataView(new ArrayBuffer(22)); e.setUint32(0,0x06054b50,true); e.setUint16(8,files.length,true); e.setUint16(10,files.length,true); e.setUint32(12,size,true); e.setUint32(16,at,true); return new Blob([...out,...dir,e.buffer],{type:"application/zip"}); }
+let packed=null; const EXT={"audio/mp4":"m4a","audio/x-m4a":"m4a","audio/m4a":"m4a","audio/webm":"webm","audio/ogg":"ogg","audio/mpeg":"mp3","audio/aac":"aac","audio/wav":"wav","audio/x-wav":"wav"};
+$("pack").onclick=async()=>{ const ls=L.filter(l=>fresh(l)); if(!ls.length){ $("packN").textContent="There are no recordings yet."; return; } $("pack").disabled=true; $("share").hidden=true;
+  try{ const files=[], takes=[]; for(const [i,l] of ls.entries()){ $("packN").textContent=`Getting ${i+1} of ${ls.length}...`; const b=await clip(l), name=`${l.id}.${EXT[b.type]||"bin"}`; files.push({name,data:new Uint8Array(await b.arrayBuffer())}); takes.push({line:l.id,text:l.text,file:name,secs:saved[l.id].secs}); }
+    files.push({name:"takes.json",data:new TextEncoder().encode(JSON.stringify({takes}))}); packed=new File([zip(files)],"quackers-voice.zip",{type:"application/zip"}); $("share").hidden=false; $("packN").textContent=`${plural(ls.length,"recording")} ready, ${(packed.size/1e6).toFixed(1)} MB. Press Save the file, then send it to Claude in the Quackers channel.`; }
+  catch(e){ $("packN").textContent="That didn't work. Try again."; } $("pack").disabled=false; };
+$("share").onclick=async()=>{ if(!packed) return; const phone=/iPhone|iPad|Android/.test(navigator.userAgent)||navigator.maxTouchPoints>1; if(phone&&navigator.canShare&&navigator.canShare({files:[packed]})){ try{ await navigator.share({files:[packed]}); return; }catch(e){ if(e&&e.name==="AbortError") return; } }
+  const a=document.createElement("a"), u=URL.createObjectURL(packed); a.href=u; a.download=packed.name; document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),60000); };
+
+$("big").onclick=()=>mode==="rec"?stop():micOK?record():turnOn(); $("again").onclick=turnOn; $("play").onclick=play; $("keep").onclick=keep; $("skip").onclick=()=>pick(next()); $("del").onclick=remove;
+$("file").onchange=e=>{ const f=e.target.files[0]; e.target.value=""; if(!f) return; if(f.size>MAXFILE){ note("That file is too big. Pick one that's just this line.",true); return; } const ex=(f.name.split(".").pop()||"").toLowerCase(), type=EXT[f.type]?f.type:({m4a:"audio/mp4",mp4:"audio/mp4",mp3:"audio/mpeg",wav:"audio/wav",webm:"audio/webm",ogg:"audio/ogg",aac:"audio/aac"})[ex]; if(!type){ note("That isn't a sound file I know. Try an M4A or MP3.",true); return; } stopPlay(); drafts[cur.id]={blob:new Blob([f],{type}),secs:0}; draw(); note("Hear it, then keep it or pick another."); };
+addEventListener("pagehide",abort); addEventListener("beforeunload",e=>{ if(Object.keys(drafts).length) e.preventDefault(); });
+/* A phone that goes to sleep or switches apps stops the recording, so nothing half-said is kept. */
+document.addEventListener("visibilitychange",()=>{ if(document.hidden&&(mode==="rec"||mode==="count")){ abort(); draw(); note("Recording stopped because you left the page. Try again."); } });
+if(tok()) open(); else showLogin();
+</script>
+</body>
+</html>
