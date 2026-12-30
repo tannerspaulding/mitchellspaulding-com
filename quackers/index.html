@@ -282,9 +282,9 @@ section[id]{scroll-margin-top:16px}
         <h1 id="q-h"><small>a game by Mitchell</small>Quackers</h1>
         <p class="lede">A search-and-find game. Ducks are hiding all over each world, and it's your job to find <span class="hl">every single one.</span> Some are out in the open. Some are very, very sneaky.</p>
         <div class="specs" id="specs">
-          <div><span class="label">Worlds</span><b id="sWorlds">22</b></div>
-          <div><span class="label">Ducks</span><b id="sDucks">259</b></div>
-          <div><span class="label">Mini games</span><b id="sMini">5</b></div>
+          <div><span class="label">Worlds</span><b id="sWorlds">24</b></div>
+          <div><span class="label">Ducks</span><b id="sDucks">296</b></div>
+          <div><span class="label">Mini games</span><b id="sMini">6</b></div>
         </div>
         <div class="playrow">
           <a class="go" href="https://quackersgame.com" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.5 L14 8 L3 14.5 Z" fill="#fff"/></svg>PLAY QUACKERS</a>
@@ -320,13 +320,13 @@ section[id]{scroll-margin-top:16px}
     <div class="dex">
       <div class="pager">
         <button class="arrow" type="button" id="pgPrev" aria-label="Previous world"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M16 5 L8 13 L16 21" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="square"/></svg></button>
-        <div class="pagecard" aria-live="polite"><span class="label" id="pgLabel">World 1 of 21</span><b id="pgTitle">The Backyard</b><span class="label" id="pgCount">6 ducks</span></div>
+        <div class="pagecard" aria-live="polite"><span class="label" id="pgLabel">World 1 of 24</span><b id="pgTitle">The Backyard</b><span class="label" id="pgCount">6 ducks</span></div>
         <button class="arrow" type="button" id="pgNext" aria-label="Next world"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M10 5 L18 13 L10 21" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="square"/></svg></button>
       </div>
       <div class="dots" id="dots" aria-hidden="true"></div>
       <div class="cards" id="cards"></div>
       <div class="key" id="key" aria-label="How hard each kind of duck is to find"></div>
-      <p class="dexnote">Easy, Sneaky, Tricky, Rare and Legendary tell you how hard a duck is to find. The bonus pages after the worlds have the special ducks you win in other ways, the night ducks, the Duck of the Day visitors and the mystery egg ducks.</p>
+      <p class="dexnote">Easy, Sneaky, Tricky, Rare and Legendary tell you how hard a duck is to find. The bonus pages after the worlds have the special ducks you win in other ways, the night ducks, the Duck of the Day visitors, the mystery egg ducks and the battle ducks.</p>
     </div>
   </section>
 
@@ -450,8 +450,8 @@ section[id]{scroll-margin-top:16px}
   var first=Object.keys(map)[0]; if(first) mark(first);
 })();
 </script>
-<script src="ducks.js?v=20261225"></script>
-<script src="wallpapers/wallpapers.js?v=20261225"></script>
+<script src="ducks.js?v=20261230"></script>
+<script src="wallpapers/wallpapers.js?v=20261230"></script>
 <script>
 /* Quackers brand art. Shared by the brand guide and the game.
    mascot(opts) -> SVG markup for viewBox "0 0 120 100" (the explorer duck, outlined).
@@ -533,17 +533,17 @@ if (typeof module !== "undefined") module.exports = { BRAND: BRAND, mascot: masc
   $("defs").innerHTML="<defs>"+D.defs+"</defs>";
   var VB="-48 -58 96 92";
   var WATCH='<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="3.5" width="8" height="9" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6 3.5 L6.5 1 H9.5 L10 3.5 M6 12.5 L6.5 15 H9.5 L10 12.5" fill="currentColor"/><path d="M8 6 V8 H9.5" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg>';
-  var art=function(d){ return '<svg viewBox="'+VB+'" aria-hidden="true"><g'+(d.op<1?' opacity="'+Math.max(.55,d.op)+'"':'')+'>'+d.svg+'</g></svg>'; };
+  var art=function(d){ return '<svg viewBox="'+(d.vb||VB)+'" aria-hidden="true"><g'+(d.op<1?' opacity="'+Math.max(.55,d.op)+'"':'')+'>'+d.svg+'</g></svg>'; };
 
   /* Pages: one per world, then the special ducks. */
   var pages=D.worlds.map(function(w){
     return {label:"World "+w.n+" of "+D.worlds.length,title:w.name,items:w.ducks.map(function(d){
-      return {name:d.name,tier:d.tier,svg:d.svg,op:d.op,whereL:"Found in",where:w.name,clue:d.hint};}).sort(function(a,b){return (a.tier==="Special")-(b.tier==="Special");})};
+      return {name:d.name,tier:d.tier,svg:d.svg,vb:d.vb,op:d.op,whereL:"Found in",where:w.name,clue:d.hint};}).sort(function(a,b){return (a.tier==="Special")-(b.tier==="Special");})};
   });
   /* Areas between two worlds, like the Courtyard, get their own page right after the later of the two worlds. */
   (D.bridges||[]).slice().sort(function(a,b){return b.after-a.after;}).forEach(function(c){
     pages.splice(c.after+1,0,{label:"Between worlds "+c.between.map(function(n){ var w=D.worlds.filter(function(x){return x.name===n;})[0]; return w?w.n:n; }).join(" and "),title:c.name,items:c.ducks.map(function(d){
-      return {name:d.name,tier:d.tier,svg:d.svg,op:d.op,whereL:"Found in",where:c.name,clue:d.hint};})});
+      return {name:d.name,tier:d.tier,svg:d.svg,vb:d.vb,op:d.op,whereL:"Found in",where:c.name,clue:d.hint};})});
   });
   var sp=[];
   D.holiday.forEach(function(h){ sp.push({name:h.name,tier:"Holiday",svg:h.svg,op:1,whereL:"Shows up in",where:h.month+" only",clue:h.hint}); });
@@ -554,6 +554,7 @@ if (typeof module !== "undefined") module.exports = { BRAND: BRAND, mascot: masc
   if(D.night&&D.night.length) pages.push({label:"Bonus page",title:"Night ducks",bonus:1,items:D.night.map(function(d){ return {name:d.name,tier:"Night",svg:d.svg,op:1,whereL:"Comes out in",where:d.world+", 7 PM to 7 AM",clue:d.hint}; })});
   if(D.guests&&D.guests.length) pages.push({label:"Bonus page",title:"Duck of the Day visitors",bonus:1,items:D.guests.map(function(d){ return {name:d.name,tier:"Visitor",svg:d.svg,op:1,whereL:"Visits",where:"One day at a time",clue:"Every day one visitor hides in a world you already opened"}; })});
   if(D.eggs&&D.eggs.length) pages.push({label:"Bonus page",title:"Mystery egg ducks",bonus:1,items:D.eggs.map(function(d){ return {name:d.name,tier:"Egg",svg:d.svg,op:1,whereL:"How rare",where:d.rarity,clue:"Hatch it from a mystery egg you win in Pest Control"}; })});
+  if(D.battle&&D.battle.length) pages.push({label:"Bonus page",title:"Battle ducks",bonus:1,items:D.battle.map(function(d){ return {name:d.name,tier:"Egg",svg:d.svg,vb:d.vb,op:1,whereL:"How rare",where:d.rarity,clue:"Hatch it from a battle mystery egg you win in Bomber Birds"}; })});
   var WP=window.QUACKERS_WALLPAPERS||{};
 
   var all=[]; pages.forEach(function(p,pi){ p.items.forEach(function(d){ d.page=pi; d.i=all.length; all.push(d); }); });
@@ -590,7 +591,7 @@ if (typeof module !== "undefined") module.exports = { BRAND: BRAND, mascot: masc
     $("vWhere").textContent=pages[d.page].title; $("vName").textContent=d.name;
     $("vTier").textContent=d.tier; $("vWhereL").textContent=d.whereL; $("vWorld").textContent=d.where;
     $("vClue").textContent="“"+d.clue+"”";
-    $("vPic").innerHTML='<svg viewBox="'+VB+'" aria-hidden="true"><g class="bob"><g'+(d.op<1?' opacity="'+Math.max(.55,d.op)+'"':'')+'>'+d.svg+'</g></g></svg>';
+    $("vPic").innerHTML='<svg viewBox="'+(d.vb||VB)+'" aria-hidden="true"><g class="bob"><g'+(d.op<1?' opacity="'+Math.max(.55,d.op)+'"':'')+'>'+d.svg+'</g></g></svg>';
     $("vPos").textContent="#"+(at+1)+" of "+all.length;
     var slug=WP[d.tier+"|"+d.name]; $("vSave").hidden=!slug;
     if(slug){ $("vImgW").src=wpUrl(slug,"watch"); $("vImgP").src=wpUrl(slug,"phone"); prefetch(slug); }
